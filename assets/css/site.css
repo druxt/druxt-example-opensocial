@@ -1,0 +1,907 @@
+/* Open Social on Bulma: Bulma's own variables, then what the pages add. */
+:root {
+  --bulma-primary-h: 166deg;
+  --bulma-primary-s: 58%;
+  --bulma-primary-l: 24%;
+  --bulma-primary-invert-l: 100%;
+  --bulma-primary-on-scheme-l: 22%;
+  --bulma-link-h: 166deg;
+  --bulma-link-s: 62%;
+  --bulma-link-l: 24%;
+  --bulma-link-invert-l: 100%;
+  --bulma-link-on-scheme-l: 22%;
+  --bulma-scheme-h: 160;
+  --bulma-scheme-s: 12%;
+  --bulma-family-primary: 'Figtree', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+  --bulma-family-secondary: 'Bricolage Grotesque Variable', 'Figtree', ui-sans-serif, system-ui,
+    sans-serif;
+  --bulma-body-background-color: #eef3f0;
+  --bulma-body-color: #33403c;
+  --bulma-text-strong: #14211d;
+  --bulma-shadow: 0 1px 2px rgb(20 33 29 / 7%), 0 0 0 1px rgb(20 33 29 / 7%);
+  --bulma-radius: 0.5rem;
+  --os-ink: #14211d;
+  --os-soft: #54645e;
+  --os-line: #e1e9e5;
+  --os-green: #155f4f;
+  /* What stays at the top: the example's bar, when there is one, and the menu. */
+  --os-top: calc(var(--druxt-example-bar-height, 0px) + 56px);
+}
+
+/* The scroll bar's place is kept, so nothing shifts when a page opens over another. */
+html {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.title,
+.subtitle {
+  font-family: var(--bulma-family-secondary);
+  text-wrap: balance;
+}
+.title {
+  --bulma-title-weight: 700;
+  --bulma-title-color: var(--os-ink);
+  letter-spacing: -0.012em;
+}
+.title a {
+  color: inherit;
+}
+.title a:hover {
+  text-decoration: underline;
+}
+
+.card {
+  --bulma-card-radius: 0.75rem;
+  height: auto;
+  overflow: hidden;
+}
+.card:not(:last-child) {
+  margin-bottom: 0;
+}
+.card.card-content {
+  background: #fff;
+}
+.is-tall {
+  height: 100%;
+}
+.hero.is-primary .title {
+  color: #fff;
+}
+
+/* A stack of cards, or of rows in one. */
+.os-stack {
+  display: grid;
+  gap: 1.5rem;
+  align-content: start;
+  /* A long word breaks and does not widen the column. */
+  grid-template-columns: minmax(0, 1fr);
+}
+.os-stack .druxt-example-note {
+  margin-block: 0;
+}
+.os-list {
+  display: grid;
+  gap: 0.875rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.os-main {
+  padding: 2rem 1.5rem 3rem;
+}
+/* The one thing a page is about has more room around it. */
+@media (min-width: 769px) {
+  .os-page {
+    padding: 2rem;
+  }
+}
+.os-body {
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.os-body.is-large {
+  font-size: 1.125rem;
+  max-width: 40em;
+}
+.os-body > * + *,
+.os-body li + li {
+  margin-top: 0.75rem;
+}
+.os-body ul {
+  list-style: disc;
+  margin-left: 1.25rem;
+}
+.os-body :is(h2, h3, h4, strong) {
+  color: var(--os-ink);
+  font-weight: 700;
+}
+.os-body a {
+  text-decoration: underline;
+}
+
+.os-meta {
+  color: var(--os-soft);
+  font-size: 0.875rem;
+}
+.os-name {
+  color: var(--os-ink);
+  font-weight: 600;
+}
+a.os-name:hover,
+a.os-row:hover .os-name {
+  text-decoration: underline;
+}
+.os-face {
+  border-radius: 999px;
+  object-fit: cover;
+  background: #cfdcd6;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  color: var(--os-ink);
+  font-weight: 700;
+  line-height: 1;
+}
+.os-face.is-square {
+  border-radius: 0.5rem;
+}
+.os-pic {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+.os-thumb {
+  border-radius: 0.5rem;
+  flex: none;
+  width: 72px;
+}
+/* A topic or an event: its picture from edge to edge, and room around the rest. */
+.os-article {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  padding-bottom: 2rem;
+}
+.os-article > :not(.os-top),
+.os-article .title {
+  margin: 0 2rem;
+}
+.os-article .title {
+  padding-block: 2rem 0;
+}
+.os-article .is-flex-direction-column-reverse .title {
+  padding-block: 2rem 1.5rem;
+}
+@media (max-width: 768px) {
+  .os-article > :not(.os-top),
+  .os-article .title {
+    margin-inline: 1.25rem;
+  }
+}
+.os-top .title {
+  width: fit-content;
+}
+.os-see {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--os-soft);
+  font-size: 0.8125rem;
+}
+.os-see svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.os-see.is-group {
+  color: #6f3d05;
+  font-weight: 600;
+}
+.os-row {
+  display: flex;
+  gap: 0.875rem;
+  align-items: center;
+  color: inherit;
+  min-height: 44px;
+}
+.os-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.875rem;
+  align-items: center;
+}
+.os-h {
+  font-family: var(--bulma-family-secondary);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--os-ink);
+  margin-bottom: 1rem;
+}
+.os-date {
+  flex: none;
+  align-self: center;
+  width: 48px;
+  text-align: center;
+  border-radius: 0.5rem;
+  background: #f6c94c;
+  color: var(--os-ink);
+  font-family: var(--bulma-family-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  padding: 0.5em 0 0.5833em;
+}
+.os-date b {
+  display: block;
+  font-size: 1.6667em;
+  color: inherit;
+  margin-top: 0.15em;
+}
+.os-date.is-medium {
+  width: 64px;
+  font-size: 0.875rem;
+  align-self: start;
+}
+.os-date.is-large {
+  width: 72px;
+  font-size: 1rem;
+}
+.os-said {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-top: 1px solid var(--os-line);
+  background: #f8faf9;
+}
+.os-comment {
+  display: flex;
+  gap: 1rem;
+}
+.os-comment > div {
+  flex: 1;
+  min-width: 0;
+}
+.os-reply {
+  margin-left: 3.5rem;
+}
+
+/* The site's menu, under the example's bar when there is one. */
+.navbar {
+  background: #fff;
+  box-shadow: 0 1px 0 rgb(20 33 29 / 10%);
+  position: sticky;
+  top: var(--druxt-example-bar-height, 0px);
+  z-index: 20;
+}
+.os-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 56px;
+  padding: 0 1.5rem;
+}
+.navbar > .os-nav {
+  display: flex;
+  align-items: center;
+}
+.os-brand {
+  font-family: var(--bulma-family-secondary);
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--os-ink);
+  white-space: nowrap;
+}
+.os-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+.os-links {
+  display: flex;
+  height: 56px;
+}
+.os-links svg {
+  display: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+.navbar-item.is-here {
+  color: var(--os-green);
+  font-weight: 600;
+  box-shadow: inset 0 -3px 0 var(--os-green);
+}
+/* A phone has the menu at the bottom, where a thumb is. */
+@media (max-width: 1023px) {
+  .os-menu {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    background: #fff;
+    box-shadow: 0 -1px 0 rgb(20 33 29 / 10%);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .os-links .navbar-item {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 0;
+    font-size: 0.75rem;
+  }
+  .os-links svg {
+    display: block;
+  }
+  .navbar-item.is-here {
+    box-shadow: inset 0 3px 0 var(--os-green);
+  }
+  body {
+    padding-bottom: 56px;
+  }
+  .os-corner {
+    bottom: calc(56px + 1rem);
+  }
+}
+
+/* What follows the page as it moves. */
+.os-stick {
+  position: sticky;
+  top: var(--os-top);
+  z-index: 10;
+}
+.os-bar {
+  background: #fff;
+  border-radius: 0.75rem;
+  box-shadow: var(--bulma-shadow);
+}
+.is-stuck .os-bar {
+  border-radius: 0 0 0.75rem 0.75rem;
+  box-shadow: 0 6px 16px rgb(20 33 29 / 14%);
+}
+.os-stick + * {
+  margin-top: 1.5rem;
+}
+.os-stack > .os-stick + * {
+  margin-top: 0;
+}
+.os-slim {
+  min-width: 0;
+  margin-right: 1rem;
+}
+.os-slim .os-name {
+  max-width: 20rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.os-month {
+  position: sticky;
+  top: calc(var(--os-top) + 48px);
+  z-index: 5;
+  background: var(--bulma-body-background-color);
+  padding-block: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+@media (min-width: 1024px) {
+  .os-side {
+    position: sticky;
+    top: calc(var(--os-top) + 1.5rem);
+    max-height: calc(100vh - var(--os-top) - 3rem);
+    overflow-y: auto;
+    scrollbar-width: none;
+    /* Room for the cards' own shadow. */
+    margin: -3px;
+    padding: 3px;
+  }
+}
+/* As wide as the window, from inside the page's own column. */
+main {
+  container-type: inline-size;
+}
+.os-wide {
+  margin: -2rem calc(50% - 50cqw) 2rem;
+}
+#comments {
+  scroll-margin-top: calc(var(--os-top) + 72px);
+}
+
+.os-reading {
+  position: fixed;
+  inset: var(--os-top) 0 auto;
+  z-index: 15;
+  background: #fff;
+  box-shadow: 0 6px 16px rgb(20 33 29 / 10%);
+  visibility: hidden;
+  translate: 0 -100%;
+  transition: translate 0.2s, visibility 0.2s;
+}
+.os-reading.is-shown {
+  visibility: visible;
+  translate: 0;
+}
+.os-reading .os-nav {
+  justify-content: space-between;
+}
+.os-reading .os-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.os-progress {
+  display: block;
+  height: 3px;
+  background: var(--os-green);
+  transform-origin: left;
+}
+
+/* A topic or an event over the page it was opened from. */
+.os-over {
+  position: fixed;
+  inset: var(--druxt-example-bar-height, 0px) 0 0;
+  z-index: 25;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: rgb(20 33 29 / 55%);
+}
+.os-panel {
+  max-width: 1080px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 0 1.5rem 2rem;
+  background: var(--bulma-body-background-color);
+}
+.os-panel:focus {
+  outline: none;
+  box-shadow: none;
+}
+.os-panel-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  background: inherit;
+}
+
+.os-panel .os-side {
+  top: 72px;
+}
+
+.os-hover {
+  position: fixed;
+  inset: auto;
+  width: 320px;
+  margin: 0;
+  padding: 1rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: inherit;
+  box-shadow: 0 8px 28px rgb(20 33 29 / 24%);
+}
+/* What stays in the corner while the pages change. */
+.os-corner {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 0;
+  z-index: 27;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+.os-corner > * {
+  pointer-events: auto;
+  width: 352px;
+}
+.os-win.card {
+  border-radius: 0.75rem 0.75rem 0 0;
+  box-shadow: 0 0 0 1px rgb(20 33 29 / 12%), 0 -6px 28px rgb(20 33 29 / 16%);
+}
+.os-win.is-shut {
+  width: 296px;
+}
+.os-win > .card-header {
+  background: var(--os-green);
+  color: #fff;
+  border-radius: inherit;
+}
+.os-win .card-header-title {
+  color: inherit;
+  min-width: 0;
+  min-height: 48px;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-weight: 600;
+  text-align: left;
+}
+.os-win .card-header-title span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.os-win svg,
+.os-keep svg,
+.os-find-open svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.os-win > .card-content {
+  max-height: min(390px, 100vh - var(--os-top) - 5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem;
+  font-size: 0.9375rem;
+}
+.os-win .delete {
+  background: none;
+}
+.os-find-open {
+  gap: 0.5rem;
+  border-color: transparent;
+  background: var(--bulma-body-background-color);
+  color: var(--os-soft);
+}
+.os-win .card {
+  box-shadow: none;
+}
+.os-win .card .card-content {
+  padding: 0;
+}
+.os-win .druxt-example-note {
+  margin-block: 0;
+}
+.os-win .os-said {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+/* The box and its button stay in view under what moves. */
+.os-win .os-write,
+.os-win form > .buttons {
+  position: sticky;
+  bottom: -1rem;
+  margin: 0 -1rem -1rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--os-line);
+  background: #fff;
+}
+.os-win .os-comment {
+  gap: 0.625rem;
+  scroll-margin-bottom: 7rem;
+}
+.os-win .os-reply {
+  margin-left: 0;
+}
+.os-chip {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .os-corner {
+    bottom: calc(56px + env(safe-area-inset-bottom));
+  }
+}
+/* A phone has a window from side to side, over the menu. A folded one is behind a button. */
+@media (max-width: 768px) {
+  .os-corner {
+    right: 1rem;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-bottom: 1rem;
+  }
+  .os-win:not(.is-shut) {
+    position: fixed;
+    inset: auto 0 calc(56px + env(safe-area-inset-bottom));
+    width: auto;
+  }
+  .os-win > .card-content {
+    height: 55vh;
+    max-height: none;
+  }
+  .os-win.is-shut {
+    display: none;
+  }
+  .is-listed .os-win.is-shut {
+    display: block;
+    border-radius: 0.75rem;
+  }
+  body:has(.os-chip) {
+    padding-bottom: 128px;
+  }
+  .os-corner .os-chip {
+    display: inline-flex;
+    width: auto;
+    border-radius: 99px;
+    box-shadow: 0 6px 20px rgb(20 33 29 / 30%);
+  }
+  /* An open one has its own button where this would be. */
+  .os-corner:has(.os-win:not(.is-shut)) .os-chip {
+    display: none;
+  }
+}
+/* The example's own panel takes the side it is on. */
+@media (min-width: 1216px) {
+  body:has(.druxt-example-panel:not(.is-left)) .os-corner {
+    right: 428px;
+  }
+  body:has(.druxt-example-panel.is-left) .os-message {
+    left: 428px;
+  }
+}
+
+.os-write {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+.os-write > .os-face {
+  align-self: flex-start;
+}
+.os-write label {
+  flex: 1;
+}
+.os-write .textarea {
+  min-width: 0;
+  resize: vertical;
+}
+.os-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 1px solid var(--os-line);
+  padding-right: 1.5rem;
+}
+.os-foot .os-more {
+  border: 0;
+  width: auto;
+}
+.os-keep {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin-left: auto;
+  color: var(--os-green);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+.os-keep:hover {
+  text-decoration: underline;
+}
+
+.os-message {
+  position: fixed;
+  left: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 28;
+  max-width: 28rem;
+}
+.os-message .notification {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+  min-height: 52px;
+  background: var(--os-ink);
+  color: #fff;
+  box-shadow: 0 8px 28px rgb(20 33 29 / 28%);
+}
+.os-message :is(a, button:not(.delete)) {
+  color: #8fe0bf;
+  font-weight: 600;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  text-decoration: none;
+  cursor: pointer;
+}
+.os-message .delete {
+  position: relative;
+  inset: auto;
+  flex: none;
+  background: none;
+}
+@media (max-width: 1023px) {
+  .os-message {
+    inset: calc(var(--os-top) + 0.5rem) 1rem auto;
+    margin-inline: auto;
+  }
+}
+
+.os-find {
+  width: 640px;
+  max-width: calc(100vw - 2rem);
+  margin: 112px auto auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0.875rem;
+  color: inherit;
+  box-shadow: 0 24px 64px rgb(20 33 29 / 32%);
+}
+.os-find::backdrop {
+  background: rgb(20 33 29 / 45%);
+}
+.os-find form {
+  padding: 0 1.25rem;
+  border-bottom: 1px solid var(--os-line);
+}
+.os-find input {
+  flex: 1;
+  min-width: 0;
+  height: 64px;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  background: none;
+  color: var(--os-ink);
+  font: 500 1.25rem var(--bulma-family-primary);
+}
+.os-results {
+  max-height: calc(100vh - 260px);
+  overflow-y: auto;
+  padding: 0.5rem 0.75rem;
+}
+.os-results h2,
+.os-results [role='status'] {
+  padding: 0.5rem 0.5rem 0.25rem;
+}
+.os-results a {
+  padding: 0.375rem 0.5rem;
+  border-radius: 0.5rem;
+}
+/* Enter opens the first one, so it is marked while the words are typed. */
+.os-results a:is(:hover, :focus),
+.os-find form:focus-within + .os-results section:first-child h2 + * a,
+.os-find form:focus-within + .os-results section:first-child h2 + a {
+  background: #e9f4ef;
+}
+.os-start {
+  cursor: text;
+}
+.os-start .input {
+  color: var(--os-soft);
+}
+.os-more {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 1.5rem;
+  border-top: 1px solid var(--os-line);
+  text-align: left;
+  color: var(--os-green);
+  font-weight: 600;
+  cursor: pointer;
+}
+.os-more:hover {
+  text-decoration: underline;
+}
+.os-said .os-more {
+  border: 0;
+  padding: 0;
+  min-height: 32px;
+}
+.is-sending {
+  opacity: 0.6;
+}
+
+/* From page to page. The bars stay over a picture as it grows. */
+.druxt-example-bar {
+  view-transition-name: example-bar;
+}
+.navbar {
+  view-transition-name: os-navbar;
+}
+.os-menu {
+  view-transition-name: os-menu;
+}
+.os-corner {
+  view-transition-name: os-corner;
+}
+.os-message {
+  view-transition-name: os-message;
+}
+::view-transition-group(*) {
+  animation-duration: 0.26s;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.18s;
+}
+::view-transition-group(os-navbar),
+::view-transition-group(os-menu),
+::view-transition-group(os-corner),
+::view-transition-group(os-message) {
+  z-index: 1;
+}
+::view-transition-group(example-bar) {
+  z-index: 2;
+}
+.os-skip:not(:focus) {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+/* It leads behind what is open over the page. */
+.is-clipped .os-skip {
+  display: none;
+}
+.os-skip:focus {
+  position: absolute;
+  z-index: 30;
+  top: calc(var(--druxt-example-bar-height, 0px) + 0.5rem);
+  left: 0.5rem;
+}
+
+.tabs {
+  margin: 0;
+  padding: 0 1.25rem;
+}
+.tabs ul {
+  border: 0;
+}
+.tabs a {
+  min-height: 48px;
+}
+.tabs li.is-active a {
+  box-shadow: inset 0 -3px 0 var(--os-green);
+  font-weight: 600;
+}
+
+:focus-visible {
+  outline: 3px solid #f6c94c;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--os-ink);
+}
+.input:focus-visible,
+.textarea:focus-visible,
+.select select:focus-visible {
+  border-color: var(--os-ink);
+  outline: 3px solid #f6c94c;
+  outline-offset: 0;
+}
+main:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+@media (min-width: 1024px) {
+  .os-main {
+    padding: 2rem 0 3rem;
+  }
+  .os-nav {
+    padding: 0;
+  }
+}
+@media (max-width: 480px) {
+  .os-reply {
+    margin-left: 1.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
