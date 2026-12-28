@@ -1,0 +1,42 @@
+[
+  {
+    "title": "Change every topic card at once",
+    "body": "Drupal has the words, and one Vue file draws every card like these. Swap the line marked - for the line marked +, and save. Every title grows as you save, with no reload.",
+    "file": "components/druxt/entity/node/topic/Teaser.vue",
+    "find": "<h2 class=\"title is-5 mt-1 mb-3\">",
+    "change": "<h2 class=\"title is-3 mt-1 mb-3\">",
+    "to": "/all-topics",
+    "go": "Go to the topics",
+    "spotlight": "main .card .title"
+  },
+  {
+    "title": "Keep something on every page",
+    "body": "This file is around every page, and what is in it stays as the pages change. Swap the line marked - for the line marked +, and save. A small window comes up in the corner. Fold it, and go to another page: it is still there, and still folded.",
+    "file": "layouts/default.vue",
+    "find": "<!-- Step 2 puts the next events here. -->",
+    "change": "<StayWindow title=\"Next events\"><ComingUp /></StayWindow>",
+    "to": "/all-topics",
+    "go": "Go to the topics",
+    "spotlight": "main .card"
+  },
+  {
+    "title": "Put a part of Drupal on the page",
+    "body": "One line of Druxt asks Drupal for a topic and draws it, wherever you write the line. Swap the line marked - for the line marked +, and save. A topic comes up in the corner of every page, in the card from step 1.",
+    "file": "layouts/default.vue",
+    "find": "<!-- Step 3 puts a topic from Drupal here. -->",
+    "change": "<DruxtEntity type=\"node--topic\" uuid=\"7096e402-ded3-11e5-b86d-9a79f06e9478\" mode=\"teaser\" />",
+    "to": "/all-groups",
+    "go": "Go to the groups",
+    "spotlight": "main .card"
+  },
+  {
+    "title": "Rearrange a topic",
+    "body": "This file draws a topic, on its own page and over the stream. Its picture and its title are in one box, one above the other. Swap the line marked - for the line marked +, and save. The picture goes under the title.",
+    "file": "components/druxt/entity/node/Topic.vue",
+    "find": "<header class=\"os-top is-flex is-flex-direction-column\">",
+    "change": "<header class=\"os-top is-flex is-flex-direction-column-reverse\">",
+    "to": "/node/3",
+    "go": "Go to a topic",
+    "spotlight": "main .os-top"
+  }
+]
