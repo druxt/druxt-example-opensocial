@@ -1,8 +1,9 @@
 # Contributing
 
-This example follows the Druxt repository standard. The checks below run in the
-git hooks and in CI, on GitLab and on GitHub, so a change that passes locally
-passes in review.
+This example follows the Druxt repository standard. The git hooks run
+the lint checks, the unit tests and the check of the commit message. CI runs those
+too, on GitLab and on GitHub, and adds the build, the browser tests, the
+dependency audit and the check of Renovate's settings.
 
 ## Two installs
 
@@ -109,8 +110,10 @@ The check fails on a high or critical advisory that is not listed.
 
 When it fails, update the dependency if an update clears the advisory. If none
 does, read the advisory. If it is acceptable here, run `npm run lint:audit --
---write`, check the difference, and add a reason if the advisory arrives
-through a dependency the file has none for.
+--write`. That lists every high and critical advisory there is now, so read each
+one it adds. Add a reason if an advisory arrives through a dependency the file
+has none for. If one of them is not acceptable, replace the dependency: taking
+its line out lasts only until the next `--write`.
 
 ## Private hosts
 

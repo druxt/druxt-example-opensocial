@@ -52,7 +52,7 @@ Nuxt changes the page and leaves the layout alone. So these are in `layouts/defa
 
 ## Who reads what
 
-**Reading as** in the bar signs in to Drupal as that person. The site leaves nothing out itself.
+**Reading as** in the bar signs in to Drupal as that person. The site itself hides nothing by reader.
 
 | Reader         | Topics and events | Posts | Reads                                      |
 | -------------- | ----------------- | ----- | ------------------------------------------ |
@@ -70,7 +70,7 @@ Druxt draws each part of a page with the Vue component that matches its name in 
 | A topic               | `entity/node/Topic.vue`                 |
 | A topic in a list     | `entity/node/topic/Teaser.vue`          |
 | An event              | `entity/node/Event.vue`                 |
-| A post with a picture | `entity/post/Photo.vue`                 |
+| A post with a picture | `entity/post/photo/Activity.vue`        |
 | A comment             | `entity/comment/Comment.vue`            |
 | A group               | `entity/group/FlexibleGroup.vue`        |
 | The view of topics    | `view/LatestTopicsPageLatestTopics.vue` |
@@ -95,6 +95,7 @@ The site needs Open Social with its demo content, and the [Druxt module](https:/
 
 - What you write is in the mock's memory. It is gone when the mock stops.
 - Posts, likes, joining a group and enrolling in an event aren't here. The mock doesn't accept them.
+- A list asks Drupal for 50 at most, which is more than this demo has. On a larger site, what comes after that is missing, and a group that isn't in the list has no page.
 - Drupal's own search isn't in the recording. **Find anything** matches names, not text, and only the first 50 groups and members.
 - A visitor sees letters in place of faces. Open Social keeps its members' pictures for members.
 - This is a demo: each password is the same as its username, and the login page says so.
