@@ -1,0 +1,29 @@
+// Jest for the guide's steps, the site's logic and the tools. The root's jest.config.js adds the coverage floor to this.
+//
+// The scripts are ES modules, which Jest runs as they are, with no transform,
+// through Node's --experimental-vm-modules. Coverage is V8's own for the same
+// reason: nothing instruments the files.
+module.exports = {
+  testEnvironment: 'node',
+  transform: {},
+  moduleFileExtensions: ['mjs', 'js', 'cjs', 'json'],
+  testMatch: ['<rootDir>/test/**/*.test.mjs'],
+  globalSetup: require.resolve('./jest.setup.cjs'),
+  collectCoverage: true,
+  coverageProvider: 'v8',
+  // Not measured: tools/hooks-install.mjs changes git's settings when it is
+  // read. It is a few lines, and is tested from outside, as a command.
+  collectCoverageFrom: [
+    '<rootDir>/mock/*.mjs',
+    '<rootDir>/tools/*.mjs',
+    '!<rootDir>/tools/hooks-install.mjs',
+  ],
+  coverageDirectory: '<rootDir>/coverage',
+  // cobertura feeds GitLab's merge request coverage view, and text feeds the
+  // coverage figure the pipeline reads from the log.
+  coverageReporters: ['cobertura', 'lcov', 'text'],
+  reporters: [
+    'default',
+    [require.resolve('jest-junit'), { outputDirectory: 'reports', outputName: 'junit.xml' }],
+  ],
+}

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": [
+        "scripts/dev.mjs",
+        "nuxt.config.js",
+        "mock/extension.mjs",
+        "server/index.js",
+        "reading-as/control.js",
+        "app/*.js",
+        "store/*.js",
+        "middleware/*.js",
+        "plugins/*.js",
+        "layouts/*.vue",
+        "pages/**/*.vue",
+        "components/**/*.vue",
+        "test/**/*.test.mjs",
+      ],
+      "project": [
+        "scripts/**/*.mjs",
+        "test/**/*.test.mjs",
+        "components/**/*.vue",
+        "layouts/**/*.vue",
+        "mixins/**/*.js",
+        "mock/*.mjs",
+        "server/*.js",
+        "reading-as/*.js",
+        "app/*.js",
+        "store/*.js",
+        "middleware/*.js",
+        "pages/**/*.vue",
+        "utils/**/*.js",
+        "plugins/**/*.js",
+      ],
+      // None of these is imported by the site's own files. The mock's command
+      // loads the preset's package by the preset's name. axios and webpack are
+      // named so that the version installed at the root, which Druxt and
+      // Nuxt 2 load, is the one chosen here. @druxt/example-tools runs nuxt as
+      // a command. nuxt.config.js names Bulma's styles and the fonts' as text. druxt-site
+      // brings each of Druxt's own packages, at the versions that go together.
+      "ignoreDependencies": [
+        "axios",
+        "decoupled-drupal-mock-*",
+        "druxt-entity",
+        "druxt-menu",
+        "druxt-site",
+        "nuxt",
+        "@fontsource/*",
+        "@fontsource-variable/*",
+        "bulma",
+        "webpack",
+      ],
+    },
+    // The smoke spec and Playwright, a package of their own for the same
+    // reason the tools are.
+    "test": {
+      "entry": ["playwright.config.mjs", "smoke.spec.mjs"],
+      "project": ["playwright.config.mjs", "smoke.spec.mjs"],
+    },
+    // Not an npm workspace, on purpose: the root's install must not bring the
+    // tools with it. Named here so their dependencies are checked all the same.
+    "tools": {
+      "entry": ["*.{mjs,cjs}"],
+      "project": ["*.{mjs,cjs}"],
+    },
+  },
+}
