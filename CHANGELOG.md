@@ -1,0 +1,31 @@
+# Changelog
+
+Changes to this example are recorded here. The format is
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Added
+
+- The example: Open Social's demo community on Druxt 0.26.0 and Nuxt 2, from
+  decoupled-drupal-mock's Open Social preset, with no Drupal site. Its tools and
+  pipeline are the ones the Druxt examples share.
+- "Reading as" in the bar: a visitor and three members. A choice signs in to
+  Drupal, and Drupal decides what the pages have.
+- Pages for the home stream, groups, topics, events and members, drawn with Bulma
+  1.0.4. Each thing says who can read it.
+- Forms for a member's own topics, events and comments.
+- A draft, a topic kept open, a search and messages that stay as the page
+  changes. A topic opens over the list it is linked from.
+- `DRUXT_BASE_URL`, which names a real Drupal for `npm run dev` and
+  `npm run build` to read. No mock starts when it is set. `DRUXT_MOCK_PORT`
+  moves the mock.
+- `example.json`, the manifest the list of Druxt examples reads.
+- A smoke spec, `test/smoke.spec.mjs`, run by Playwright from a package of its
+  own in `test/`.
+- Four things to try, in `DEMO.md` and in the site.
+- The bar that the Druxt examples share, from `@druxt/example-tools`.
+
+### Removed
+
+- The first prototype: its Tailwind site, and its Drupal 9 site for Gitpod.
