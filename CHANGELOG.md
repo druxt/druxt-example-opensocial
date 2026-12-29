@@ -25,6 +25,10 @@ Changes to this example are recorded here. The format is
   own in `test/`.
 - Four things to try, in `DEMO.md` and in the site.
 - The bar that the Druxt examples share, from `@druxt/example-tools`.
+- A Drupal for the live site, in `drupal/`: Open Social with its demo community,
+  installed from code and put back to fresh content once a day. It is
+  GPL-2.0-or-later.
+- Files for hosting the site and its Drupal on Lagoon.
 
 ### Fixed
 
@@ -33,6 +37,9 @@ Changes to this example are recorded here. The format is
 - A link to another site in Drupal's main menu goes there.
 - The lists of topics and events keep their space under the filter bar with the
   notes off.
+- The form for a topic or an event asks for its text, which Open Social needs.
+- A sign-in tells Drupal the visitor's address, when a host in front of the site
+  gives it. Drupal counted every visitor's wrong passwords together.
 
 ### Removed
 

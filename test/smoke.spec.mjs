@@ -330,6 +330,7 @@ test.describe('smoke: what a member writes', () => {
     await page.getByLabel('Starts').fill('2027-02-03T10:00')
     await page.getByLabel('Ends').fill('2027-02-03T09:00')
     await page.getByLabel('Place').fill('School hall')
+    await page.getByLabel('Text').fill('Cakes from every class.')
     await page.getByLabel('Who can read it').selectOption({ label: 'Public' })
     await content(page).getByRole('button', { name: 'Publish' }).click()
     await expect(page.getByText('It ends before it starts.')).toBeVisible()

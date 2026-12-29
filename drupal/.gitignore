@@ -1,0 +1,15 @@
+# What composer install brings.
+/bin/
+/drush/contrib/
+/drush/sites/
+/recipes/
+/vendor/
+/html/*
+!/html/modules/
+/html/modules/*
+!/html/modules/custom/
+
+# What composer install copies in beside it.
+/.drush-lock-update
+/.editorconfig
+/.gitattributes

@@ -25,6 +25,15 @@ const placed = ({ headers, socket }) => {
   return `; SameSite=Lax${secure ? '; Secure' : ''}`
 }
 
+/**
+ * Who asks, when a host in front of this site says so. Drupal counts wrong
+ * passwords by address, and without this every visitor would have the site's.
+ */
+const from = ({ headers }) => {
+  const address = headers['x-forwarded-for']
+  return address ? { 'x-forwarded-for': address } : {}
+}
+
 /** Drupal's session cookie, as this site's own. */
 const own = (cookie) => {
   const [pair, ...attributes] = cookie.split(/;\s*/)
@@ -77,9 +86,9 @@ export const createSession = (backend, ask = (...args) => fetch(...args)) => {
   }
 
   /** Starts a session, or gives nothing when Drupal refuses the name or the password. */
-  const signIn = async (name, pass) => {
+  const signIn = async (req, name, pass) => {
     const answer = await post('/user/login?_format=json', {
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...from(req) },
       body: JSON.stringify({ name, pass }),
     }).catch(() => ({}))
     if (!answer.ok) return null
@@ -91,7 +100,7 @@ export const createSession = (backend, ask = (...args) => fetch(...args)) => {
   /** Changes who is reading, then sends the browser on. */
   const change = async (req, res, account, to) => {
     const ended = await signOut(req)
-    const started = account ? await signIn(...account) : []
+    const started = account ? await signIn(req, ...account) : []
     const kept = new Set((started || []).map((cookie) => cookie.split('=')[0]))
     // Two cookies of one name in an answer would leave it to the browser to pick.
     const cookies = [

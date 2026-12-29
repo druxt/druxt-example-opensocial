@@ -80,8 +80,12 @@ describe('a topic', () => {
     expect(resourceOf('node--topic', form, was).id).toBe('t1')
   })
 
-  test('needs a title and a kind', () => {
-    expect(Object.keys(problemsIn('node--topic', formOf('node--topic')))).toEqual(['title', 'kind'])
+  test('needs a title, a kind and a text', () => {
+    expect(Object.keys(problemsIn('node--topic', formOf('node--topic')))).toEqual([
+      'title',
+      'kind',
+      'body',
+    ])
   })
 })
 
@@ -92,6 +96,7 @@ describe('an event', () => {
     start: '2027-02-03T10:00',
     end: '2027-02-03T12:00',
     place: ' Hall ',
+    body: 'All day.',
   }
 
   test('has its dates as Drupal keeps them', () => {
@@ -108,12 +113,13 @@ describe('an event', () => {
     })
   })
 
-  test('needs a start, and an end after it', () => {
+  test('needs a text, a start, and an end after it', () => {
     expect(problemsIn('node--event', form)).toEqual({})
     expect(Object.keys(problemsIn('node--event', formOf('node--event')))).toEqual([
       'title',
       'start',
       'end',
+      'body',
     ])
     expect(problemsIn('node--event', { ...form, end: '2027-02-03T09:00' })).toEqual({
       end: 'It ends before it starts.',

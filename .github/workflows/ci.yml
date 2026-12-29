@@ -141,12 +141,12 @@ jobs:
 
       - name: Lint shell
         if: ${{ !cancelled() }}
-        run: shellcheck -S warning .gitlab/scripts/*.sh .githooks/* .devcontainer/*.sh
+        run: shellcheck -S warning .gitlab/scripts/*.sh .githooks/* .devcontainer/*.sh drupal/.devtools/demo-* drupal/.devtools/provision
 
       - name: Lint YAML
         if: ${{ !cancelled() }}
         run: |
-          pipx run yamllint -d "{extends: default, rules: {line-length: {max: 200, level: warning}, comments: {min-spaces-from-content: 1}}}" .gitlab-ci.yml .github/workflows/
+          pipx run yamllint -d "{extends: default, rules: {line-length: {max: 200, level: warning}, comments: {min-spaces-from-content: 1}}}" .gitlab-ci.yml .lagoon.yml docker-compose.yml .github/workflows/
 
   # The guide's steps, the site's logic and the tools. None of them needs
   # the site installed. The coverage floor in tools/jest.config.cjs
@@ -242,6 +242,56 @@ jobs:
         with:
           name: smoke-results
           path: reports/smoke/
+
+  # The live site's containers, as Lagoon starts them: Drupal is installed, kept
+  # and put back, then the site has to give its own address and Drupal's words.
+  # GitHub only, since GitLab's runners have no Docker to build them with.
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SITE_URL: https://example.com
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      # The others copy Drupal out of the cli image.
+      - run: docker compose build cli
+
+      - run: docker compose build
+
+      - run: docker compose up --detach
+
+      - name: Install the demo
+        run: docker compose exec -T cli .devtools/provision
+
+      - name: Keep it, and put it back
+        run: |
+          docker compose exec -T cli .devtools/demo-snapshot
+          docker compose exec -T cli .devtools/demo-reset
+
+      - name: Read a page from it
+        run: |
+          curl --silent --show-error --fail --retry 30 --retry-delay 2 --retry-all-errors --output page.html http://127.0.0.1:3000/all-topics
+          found() { grep --only-matching --extended-regexp ".{0,80}$1.{0,120}" page.html | head -n 5; }
+          failed=0
+          if ! grep --quiet 'rel="canonical" href="https://example.com/all-topics"' page.html; then
+            echo "::error::The page's canonical link is not its public address."; found 'canonical'; failed=1
+          fi
+          if ! grep --quiet 'Open Social is still evolving' page.html; then
+            echo "::error::The page has no public topic."; found '<h1|<h2|<title'; failed=1
+          fi
+          if grep --quiet 'FAQs about Open Social' page.html; then
+            echo "::error::A visitor's page has a topic for members only."; failed=1
+          fi
+          if grep --quiet '//nginx' page.html; then
+            echo "::error::The page names Drupal's own address."; found '//nginx'; failed=1
+          fi
+          exit "$failed"
+
+      - if: ${{ failure() }}
+        run: docker compose logs
 
   # The codespace a reader opens from the README's badge: build it as
   # Codespaces does, then start the site in it and wait for the page of topics.

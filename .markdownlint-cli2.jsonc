@@ -10,5 +10,5 @@
     "MD033": false,
     "MD041": false
   },
-  "ignores": ["**/node_modules/**", ".nuxt/**", "dist/**", "coverage/**", "reports/**", "CHANGELOG.md"]
+  "ignores": ["**/node_modules/**", ".nuxt/**", "dist/**", "coverage/**", "reports/**", "drupal/vendor/**", "drupal/drush/**", "drupal/html/**", "CHANGELOG.md"]
 }

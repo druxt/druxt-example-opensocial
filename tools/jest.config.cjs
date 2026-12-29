@@ -8,6 +8,8 @@ module.exports = {
   transform: {},
   moduleFileExtensions: ['mjs', 'js', 'cjs', 'json'],
   testMatch: ['<rootDir>/test/**/*.test.mjs'],
+  // Drupal's own packages, once Composer has installed them.
+  modulePathIgnorePatterns: ['<rootDir>/drupal/'],
   globalSetup: require.resolve('./jest.setup.cjs'),
   collectCoverage: true,
   coverageProvider: 'v8',
