@@ -75,21 +75,21 @@ const showAll = async (page) => {
 const READERS = [
   {
     id: 'visitor',
-    name: 'A visitor',
+    name: 'Visitor',
     content: 8,
     posts: 4,
     greeting: 'A visitor reads the public content.',
   },
   {
     id: 'chrishall',
-    name: 'Chris Hall',
+    name: 'Member',
     content: 21,
     posts: 15,
     greeting: 'Drupal decides what Chris reads.',
   },
   {
     id: 'susanwilliams',
-    name: 'Susan Williams',
+    name: 'Board member',
     content: 23,
     posts: 18,
     greeting: 'Drupal decides what Susan reads.',
@@ -126,7 +126,9 @@ test.describe('smoke: who is reading', () => {
       await expect(content(page)).toContainText(reader.greeting)
       await expect(content(page)).toContainText(counted(reader))
       await expect(
-        page.getByRole('group', { name: 'Reading as' }).getByRole('button', { name: reader.name })
+        page
+          .getByRole('group', { name: 'Reading as' })
+          .getByRole('button', { name: reader.name, exact: true })
       ).toHaveAttribute('aria-pressed', 'true')
     })
   }
@@ -176,15 +178,18 @@ test.describe('smoke: who is reading', () => {
   test('the bar changes who reads the page a reader is on', async ({ page }) => {
     await page.goto('/community-events')
     const choose = (name) =>
-      page.getByRole('group', { name: 'Reading as' }).getByRole('button', { name }).click()
+      page
+        .getByRole('group', { name: 'Reading as' })
+        .getByRole('button', { name, exact: true })
+        .click()
     await expect(heading(page, /^Events/)).toContainText('7')
     await until(async () => {
-      await choose('Susan Williams')
+      await choose('Board member')
       await expect(content(page).getByText('Financial update')).toBeVisible({ timeout: 5000 })
     })
     await expect(page).toHaveURL(/\/community-events$/)
     await until(async () => {
-      await choose('A visitor')
+      await choose('Visitor')
       await expect(content(page).getByText('Financial update')).toBeHidden({ timeout: 5000 })
     })
     await expect(menu(page).getByRole('link', { name: 'Log in' })).toBeVisible()
@@ -504,7 +509,7 @@ test.describe('smoke: what stays', () => {
     await page.getByLabel('Title').fill('Smoke: secret plan')
     await page
       .getByRole('group', { name: 'Reading as' })
-      .getByRole('button', { name: 'A visitor' })
+      .getByRole('button', { name: 'Visitor' })
       .click()
     await expect(menu(page).getByRole('link', { name: 'Log in' })).toBeVisible()
     await expect(stays(page, name)).toHaveCount(0)
@@ -761,7 +766,7 @@ test.describe('smoke: the example tools', () => {
   test('a phone chooses the reader in the menu', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 })
     await page.goto('/')
-    const susan = bar(page).getByRole('button', { name: /^Susan Williams/ })
+    const susan = bar(page).getByRole('button', { name: /^Board member.*Susan Williams/ })
     await until(async () => {
       if (!(await susan.isVisible())) await bar(page).getByLabel('Menu').click()
       await expect(susan).toBeVisible({ timeout: 500 })

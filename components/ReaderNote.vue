@@ -32,7 +32,7 @@ export default {
         return `Drupal returns ${both}. Choose a member in the bar, and the same requests return more.`
       return closed
         ? `It returns ${both}. ${closed} of them are for a group’s members only.`
-        : `It returns ${both}. None of them is closed to the community. Read as Susan Williams, and the same requests return more.`
+        : `It returns ${both}. None of them is closed to the community. Read as the board member, and the same requests return more.`
     },
   },
 }

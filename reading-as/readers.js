@@ -6,11 +6,8 @@
 export const VISITOR = 'visitor'
 
 export const READERS = [
-  { id: VISITOR, title: 'A visitor' },
-  { id: 'chrishall', title: 'Chris Hall', role: 'Member' },
-  { id: 'susanwilliams', title: 'Susan Williams', role: 'On the board committee' },
-  { id: 'benflorez', title: 'Ben Flórez', role: 'Site manager' },
+  { id: VISITOR, role: 'Visitor', name: 'Not signed in' },
+  { id: 'chrishall', role: 'Member', name: 'Chris Hall' },
+  { id: 'susanwilliams', role: 'Board member', name: 'Susan Williams' },
+  { id: 'benflorez', role: 'Site manager', name: 'Ben Flórez' },
 ]
-
-/** Who may read everything, in a group or not, so the bar names them by their role. */
-export const MANAGER = 'benflorez'
