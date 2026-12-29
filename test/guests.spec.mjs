@@ -161,6 +161,150 @@ test.describe('guests', () => {
     await expect(heading(page, '5 comments', 2)).toBeVisible()
   })
 
+  test('a post is in the stream at once, and can be deleted', async ({ page }) => {
+    await join(page)
+    const box = page.getByRole('textbox', { name: 'Write a post' })
+    const send = page.getByRole('button', { name: 'Post', exact: true })
+    await until(async () => {
+      await send.click()
+      await expect(box).toHaveAccessibleDescription(/Write some text/, { timeout: 500 })
+    })
+    await box.fill('Look at www.example.com')
+    await send.click()
+    await expect(box).toHaveAccessibleDescription(/Leave out links/)
+    await expect(box).toHaveValue('Look at www.example.com')
+
+    await box.fill('Guests: the kettle is on')
+    await send.click()
+    const post = page.getByRole('article').filter({ hasText: 'Guests: the kettle is on' })
+    await expect(post).toBeVisible()
+    await expect(post).toContainText('Your space')
+    await expect(box).toHaveValue('')
+    await page.reload()
+    await expect(post).toBeVisible()
+
+    await until(async () => {
+      if (await post.isVisible())
+        await post.getByRole('button', { name: 'Delete this post' }).click({ timeout: 1000 })
+      await expect(post).toHaveCount(0, { timeout: 3000 })
+    })
+    await expect(page.getByRole('status')).toContainText('Post deleted')
+  })
+
+  test('a like is there for the space, and for nobody else', async ({ browser, page }) => {
+    const { invite } = await join(page)
+    const like = (one) => one.getByRole('button', { name: /^Like Open Social is still evolving/ })
+    await page.goto('/node/8')
+    await expect(like(page)).toHaveAccessibleName(/13 likes$/)
+    await expect(like(page)).toHaveAttribute('aria-pressed', 'false')
+    // The button changes at once, so wait for Drupal before the reload.
+    const saved = page.waitForResponse((r) => r.url().includes('/guests/like') && r.ok())
+    await until(async () => {
+      await like(page).focus()
+      if ((await like(page).getAttribute('aria-pressed')) === 'false')
+        await page.keyboard.press('Enter')
+      await expect(like(page)).toHaveAttribute('aria-pressed', 'true', { timeout: 500 })
+    })
+    await expect(like(page)).toHaveAccessibleName(/14 likes$/)
+    await expect(like(page)).toBeFocused()
+    await saved
+    await page.reload()
+    await expect(like(page)).toHaveAccessibleName(/14 likes$/)
+    await expect(like(page)).toHaveAttribute('aria-pressed', 'true')
+
+    const context = await browser.newContext()
+    const other = await context.newPage()
+    for (const reader of ['visitor', 'chrishall', 'benflorez']) {
+      await other.goto(`/node/8?reader=${reader}`)
+      await expect(heading(other, 'Open Social is still evolving')).toBeVisible()
+      await expect(like(other)).toHaveCount(0)
+    }
+    await other.goto(invite)
+    await joinButton(other).click()
+    await expect(space(other)).toBeVisible()
+    await other.goto('/node/8')
+    await expect(like(other)).toHaveAccessibleName(/14 likes$/)
+    await expect(like(other)).toHaveAttribute('aria-pressed', 'false')
+    await context.close()
+    // And one who has a space of their own.
+    const third = await browser.newContext()
+    const stranger = await third.newPage()
+    await join(stranger)
+    await stranger.goto('/node/8')
+    await expect(like(stranger)).toHaveAccessibleName(/13 likes$/)
+    await third.close()
+  })
+
+  test('a group is joined and left, and is the same for others', async ({ browser, page }) => {
+    const { name } = await join(page)
+    const button = page.getByRole('button', { name: /^(Join|Leave) this group$/ })
+    const box = page.getByRole('textbox', { name: 'Write a post in this group' })
+    const members = (one, count) =>
+      one
+        .getByRole('navigation', { name: 'In this group' })
+        .getByRole('link', { name: `Members ${count}`, exact: true })
+
+    // The board takes nobody by themselves.
+    await page.goto('/group/5')
+    await expect(heading(page, 'Springfield board committee')).toBeVisible()
+    await expect(button).toHaveCount(0)
+
+    await page.goto('/group/1')
+    await expect(button).toHaveText(/Join/)
+    await expect(box).toHaveCount(0)
+    await until(async () => {
+      if (await button.filter({ hasText: 'Join' }).isVisible()) {
+        await button.focus()
+        await page.keyboard.press('Enter')
+      }
+      await expect(button).toHaveText(/Leave/, { timeout: 3000 })
+    })
+    await expect(button).toBeFocused()
+    await expect(members(page, 7)).toBeVisible()
+    await expect(content(page)).toContainText('You are a member')
+    await box.fill('Guests: hello, group')
+    await page.getByRole('button', { name: 'Post', exact: true }).click()
+    const post = (one) => one.getByRole('article').filter({ hasText: 'Guests: hello, group' })
+    await expect(post(page)).toBeVisible()
+
+    const context = await browser.newContext()
+    const other = await context.newPage()
+    for (const reader of ['chrishall', 'benflorez']) {
+      await other.goto(`/group/1?reader=${reader}`)
+      await expect(members(other, 6)).toBeVisible()
+      await expect(content(other)).not.toContainText(name)
+      await expect(post(other)).toHaveCount(0)
+      await expect(other.getByRole('button', { name: /this group$/ })).toHaveCount(0)
+      await other.goto('/')
+      await expect(content(other)).not.toContainText('Guests: hello, group')
+    }
+    await context.close()
+
+    await page.goto('/')
+    await expect(page.getByRole('complementary', { name: 'You' })).toContainText('7 members')
+    await expect(post(page)).toBeVisible()
+    await page.goto('/group/1')
+    await until(async () => {
+      if (await button.filter({ hasText: 'Leave' }).isVisible()) await button.click()
+      await expect(button).toHaveText(/Join/, { timeout: 3000 })
+    })
+    await expect(box).toHaveCount(0)
+    await expect(content(page)).not.toContainText('You are a member')
+  })
+
+  test('all of it fits on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await join(page)
+    for (const path of ['/', '/group/1', '/node/8']) {
+      await page.goto(path)
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth)
+      expect(wide, path).toBeLessThanOrEqual(390)
+    }
+    // A finger needs room.
+    for (const button of await page.getByRole('button', { name: /^Like / }).all())
+      expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(24)
+  })
+
   test('the demo’s own people are offered to join, and no form', async ({ page }) => {
     for (const reader of ['chrishall', 'susanwilliams', 'benflorez']) {
       await page.goto(`/?reader=${reader}`)

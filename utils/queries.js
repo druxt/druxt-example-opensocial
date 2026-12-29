@@ -45,7 +45,7 @@ const LISTS = {
   'comment--post_comment': { fields: COMMENT, include: [`uid.${FACE}`] },
   'group--flexible_group': {
     fields:
-      'label,drupal_internal__id,field_group_description,field_flexible_group_visibility,field_group_image',
+      'label,drupal_internal__id,field_group_description,field_flexible_group_visibility,field_group_allowed_join_method,field_group_image',
     include: ['field_group_image'],
   },
   'group_content--flexible_group-group_membership': {

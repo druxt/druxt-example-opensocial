@@ -73,8 +73,14 @@ export default {
     // proxies Drupal's files the same way.
     proxy: { api: true },
   },
-  // Where Drupal gives the token that goes with a write, and says who is in a
-  // guest's space. The brackets match that one address and none under it: the
-  // rest that the guests' module has is for this server.
-  proxy: { '/session/token': backend, '/opensocial/guest[s]': backend },
+  // Where Drupal gives the token that goes with a write, says who is in a guest's
+  // space, and takes a guest's likes and joins. The brackets match that one
+  // address and none under it: the rest that the guests' module has is for this
+  // server.
+  proxy: {
+    '/session/token': backend,
+    '/opensocial/guest[s]': backend,
+    '/opensocial/guests/like': backend,
+    '/opensocial/guests/member': backend,
+  },
 }

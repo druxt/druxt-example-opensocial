@@ -21,6 +21,7 @@
       </EntityForm>
       <template v-else>
         <RichText :field="entity.attributes.field_comment_body" />
+        <LikeButton :entity="entity" :what="`the comment of ${author.name}`" />
         <div v-if="own" class="buttons are-small mt-2">
           <button type="button" class="button" @click="edit">Edit</button>
           <button type="button" class="button" :class="{ 'is-loading': busy }" @click="remove">

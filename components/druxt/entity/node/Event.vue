@@ -12,7 +12,9 @@
           <!-- The card that says when is far down a phone's page. -->
           <p class="os-name is-hidden-tablet">{{ dates.long }}, {{ dates.hours }}</p>
           <RichText :field="entity.attributes.body" class="is-large" />
-          <p><KeepButton :entity="entity" /></p>
+          <p class="os-line">
+            <LikeButton :entity="entity" :what="title" /><KeepButton :entity="entity" />
+          </p>
           <OwnerActions v-if="own" :entity="entity" kind="event" />
         </article>
         <Comments :entity="entity" field="field_event_comments" />

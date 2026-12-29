@@ -32,6 +32,8 @@ Changes to this example are recorded here. The format is
 - Guests on the live site: a visitor joins with one press, writes topics, events
   and comments, and invites others with a link. Only the people in a space see
   what is in it.
+- Guests post in the home stream and in groups, like things, and join the groups
+  that anybody can join. None of it changes a number or a list for anyone else.
 - Files for hosting the site and its Drupal on Lagoon.
 
 ### Fixed

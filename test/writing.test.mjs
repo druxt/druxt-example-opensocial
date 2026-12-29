@@ -2,7 +2,7 @@ import { describe, expect, test } from '@jest/globals'
 
 import { load } from './fixtures/source.mjs'
 
-const { commentOf, draftOf, formOf, html, problemsFrom, problemsIn, reasonOf, resourceOf } =
+const { commentOf, draftOf, formOf, html, postOf, problemsFrom, problemsIn, reasonOf, resourceOf } =
   await load('utils/writing.js')
 
 describe('why a write failed', () => {
@@ -166,5 +166,31 @@ describe('a comment', () => {
       id: 'c1',
       attributes: { field_comment_body: { value: '<p>Hi</p>', format: 'basic_html' } },
     })
+  })
+})
+
+describe('a post', () => {
+  const attributes = { field_post: 'One\n<b>Two</b>', field_visibility: '2' }
+
+  test('is plain words, for the community', () =>
+    expect(postOf(' One\n<b>Two</b> ')).toEqual({ type: 'post--post', attributes }))
+
+  test('can be in a group', () => {
+    const group = { type: 'group--flexible_group', id: 'g1', attributes: {} }
+    expect(postOf('One\n<b>Two</b>', group)).toEqual({
+      type: 'post--post',
+      attributes,
+      relationships: {
+        field_recipient_group: { data: { type: 'group--flexible_group', id: 'g1' } },
+      },
+    })
+  })
+
+  test('has what Drupal refuses at its one box', () => {
+    const error = {
+      detail: 'Leave out links.',
+      source: { pointer: '/data/attributes/field_post/value' },
+    }
+    expect(problemsFrom({ errors: [error] })).toEqual({ post: 'Leave out links.' })
   })
 })

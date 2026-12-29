@@ -682,6 +682,27 @@ main {
   font-size: 0.9375rem;
   cursor: pointer;
 }
+.os-keep + .os-keep {
+  margin-left: 0;
+}
+.os-foot > .os-like:first-child,
+.os-comment > div > .os-like,
+.os-line > .os-like {
+  margin-left: 0;
+}
+.os-foot > .os-like:first-child {
+  margin-left: 1.5rem;
+}
+.os-like[aria-pressed='true'] svg {
+  fill: currentcolor;
+}
+.os-write.is-post {
+  align-items: flex-start;
+}
+.os-write.is-post > div {
+  flex: 1;
+  min-width: 0;
+}
 .os-keep:hover {
   text-decoration: underline;
 }

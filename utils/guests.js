@@ -29,3 +29,24 @@ export const REFUSED = {
   often: 'Too many guests came from your address. Try again in an hour.',
   other: 'That did not work. Try again.',
 }
+
+/**
+ * Asks Drupal for what a guest does with one press: a like, or being in a group.
+ * It says how things are to be after, so a second press by mistake changes nothing.
+ *
+ * @param {object} axios - Druxt's own, which sends the session's token.
+ * @param {string} what - `like` or `member`.
+ * @param {object} asked - The type and UUID, and how it is to be.
+ * @returns {Promise<object>} How it is now.
+ */
+export const press = async (axios, what, asked) => {
+  try {
+    const { data } = await axios.post(`/opensocial/guests/${what}?_format=json`, asked, {
+      headers: { 'Content-Type': 'application/json' },
+    })
+    return data
+  } catch ({ response }) {
+    const { message } = (response || {}).data || {}
+    throw new Error(message || REFUSED.other)
+  }
+}

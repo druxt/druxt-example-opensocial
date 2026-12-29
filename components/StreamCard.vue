@@ -18,10 +18,15 @@
         >
           {{ count ? `${count} ${count === 1 ? 'comment' : 'comments'}` : 'Comment' }}
         </button>
+        <LikeButton :entity="entity" :what="entity.attributes.title" />
         <KeepButton :entity="entity" />
       </div>
       <Comments v-if="open" :entity="entity" :field="field" inline @count="said = $event" />
     </template>
+    <div v-else-if="$store.state.reader.space" class="os-foot">
+      <LikeButton :entity="entity" what="this post" />
+      <slot name="foot" />
+    </div>
   </article>
 </template>
 
