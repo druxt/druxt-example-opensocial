@@ -279,8 +279,11 @@ jobs:
           if ! grep --quiet 'rel="canonical" href="https://example.com/all-topics"' page.html; then
             echo "::error::The page's canonical link is not its public address."; found 'canonical'; failed=1
           fi
-          if ! grep --quiet 'FAQs about Open Social' page.html; then
-            echo "::error::The page has none of the demo's topics."; found '<h1|<h2|<title'; failed=1
+          if ! grep --quiet 'Open Social is still evolving' page.html; then
+            echo "::error::The page has no public topic."; found '<h1|<h2|<title'; failed=1
+          fi
+          if grep --quiet 'FAQs about Open Social' page.html; then
+            echo "::error::A visitor's page has a topic for members only."; failed=1
           fi
           if grep --quiet '//nginx' page.html; then
             echo "::error::The page names Drupal's own address."; found '//nginx'; failed=1
