@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Shows that isolation.test.mjs notices when nothing keeps the spaces apart: it
+# Shows that the tests notice when nothing keeps the spaces apart: it
 # takes the access code away, runs the tests, and puts it back. They have to
 # fail. It is for a demo of your own that runs from this directory, as
 # DRUPAL_URL says, and never for one that people visit.
@@ -30,6 +30,7 @@ drush pm:install --yes "$MODULE" > /dev/null
 
 # Each test has to run to its end, and fail by itself. A run that breaks off
 # before the tests, as with no Drupal there, says nothing about them.
+export DRUPAL_CRON="php -d memory_limit=-1 vendor/bin/drush.php cron"
 REPORT=$(node --test --test-reporter=tap tests/isolation.test.mjs || true)
 count() { printf '%s\n' "$REPORT" | sed -n "s/^# $1 //p"; }
 printf '%s\n' "$REPORT" | grep -E '^ +(not )?ok '
@@ -38,4 +39,11 @@ if [ "$(count cancelled)" != 0 ] || [ "$(count pass)" = 0 ] || [ "$(count fail)"
   echo "This proves nothing: $(count pass) passed, $(count fail) failed, $(count cancelled) broke off." >&2
   exit 1
 fi
+
+# The same for what Drupal keeps, which is about guests that the run above made.
+INSIDE=$(drush php:script tests/inside.php 2>&1 || true)
+printf '%s\n' "$INSIDE" | grep '^FAILED: ' || {
+  echo "This proves nothing: inside.php found no fault." >&2
+  exit 1
+}
 echo "==> $(count fail) tests notice. The $(count pass) that pass are about a guest's own space."

@@ -4,6 +4,7 @@ writes:
   - node--topic
   - node--event
   - comment--comment
+  - post--post
 # Routes that nobody may use, by name. An asterisk stands for any part of a name.
 # Rebuild the routes after a change to either list.
 closed:
@@ -18,6 +19,8 @@ closed:
   - ginvite.invitation.bulk*
   - social_event_invite.invite_*
   - social_group_invite.resend_invite
+  # A like by a plain link, which another site's page could have.
+  - like_and_dislike.vote
   # Uploads.
   - ckeditor5.upload_image
   - file.ajax_progress

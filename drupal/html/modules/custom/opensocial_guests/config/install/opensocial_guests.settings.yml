@@ -7,6 +7,9 @@ limits:
   guests_per_space: 10
   # How many times a guest creates or changes something in ten minutes.
   writes: 20
+  # How many times a guest likes something, or joins or leaves a group, in ten
+  # minutes.
+  clicks: 60
   # The longest a line and a text may be, in characters.
   line: 120
   text: 2000
@@ -22,6 +25,7 @@ writes:
     - field_event_date_end
     - field_event_location
   comment--comment: [entity_id, entity_type, field_name, pid, field_comment_body]
+  post--post: [field_post, field_visibility, field_recipient_group]
 # Words that are refused, whole and in small letters. Each is found with an
 # ending, in capitals, spelled out, or with a sign for a letter. The list was
 # written for this demo.

@@ -33,4 +33,14 @@ final class GuestWritingConstraint extends SymfonyConstraint {
    */
   public string $plain = 'Write plain text.';
 
+  /**
+   * What a guest who posts in a group they are not in is told.
+   */
+  public string $group = 'Join the group to post in it.';
+
+  /**
+   * What a guest who picks readers that a post can't have is told.
+   */
+  public string $audience = 'A post can’t be for these readers.';
+
 }

@@ -6,6 +6,7 @@ namespace Drupal\opensocial_guests;
 
 use Drupal\Component\Utility\Crypt;
 use Drupal\Core\Database\Connection;
+use Drupal\Core\Database\Query\SelectInterface;
 use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Field\FieldItemListInterface;
@@ -46,6 +47,11 @@ final class Spaces {
    */
   private ?int $joining = NULL;
 
+  /**
+   * The space that is read for now, whoever asks.
+   */
+  private ?int $reading = NULL;
+
   public function __construct(
     private readonly Connection $database,
     private readonly AccountProxyInterface $currentUser,
@@ -59,6 +65,9 @@ final class Spaces {
    * Drupal has worked out the permissions.
    */
   public function readBy(?AccountInterface $account = NULL): ?int {
+    if ($this->reading !== NULL) {
+      return $this->reading;
+    }
     $account ??= $this->currentUser;
     $id = (int) $account->id();
     if ($id === 1 || in_array('administrator', $account->getRoles(), TRUE)) {
@@ -157,13 +166,26 @@ final class Spaces {
       return [];
     }
     $spaces = [];
+    $named = $this->typeNamedBy($items);
     foreach ($items as $item) {
-      $type = $definition->getType() === 'dynamic_entity_reference' ? $item->target_type : $definition->getSetting('target_type');
+      $type = $named ?? ($definition->getType() === 'dynamic_entity_reference' ? $item->target_type : $definition->getSetting('target_type'));
       if ($type && is_numeric($item->target_id)) {
         $spaces[] = $this->mark($type, (int) $item->target_id);
       }
     }
     return array_unique($spaces);
+  }
+
+  /**
+   * The type a field points at, where the entity has it in a field of its own.
+   *
+   * A like says that it is on a node by the field's settings, whatever it is on.
+   */
+  private function typeNamedBy(FieldItemListInterface $items): ?string {
+    $entity = $items->getEntity();
+    return $items->getName() === 'entity_id' && $entity instanceof ContentEntityInterface && $entity->hasField('entity_type')
+      ? ($entity->get('entity_type')->value ?: NULL)
+      : NULL;
   }
 
   /**
@@ -232,6 +254,29 @@ final class Spaces {
       ->condition('space', $space)
       ->execute()
       ->fetchCol());
+  }
+
+  /**
+   * Every guest there is, for a query that leaves them out.
+   */
+  public function everyGuest(): SelectInterface {
+    return $this->database->select('opensocial_guests_mark', 'm')
+      ->fields('m', ['entity_id'])
+      ->condition('entity_type', 'user');
+  }
+
+  /**
+   * Has a function read what one space reads.
+   */
+  public function readAs(int $space, callable $does): mixed {
+    $before = $this->reading;
+    $this->reading = $space;
+    try {
+      return $does();
+    }
+    finally {
+      $this->reading = $before;
+    }
   }
 
   /**

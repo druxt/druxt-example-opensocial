@@ -8,6 +8,7 @@ use Drupal\Core\Access\CsrfTokenGenerator;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Routing\RouteProviderInterface;
 use Drupal\opensocial_guests\Guests as GuestMaker;
+use Drupal\opensocial_guests\Likes;
 use Drupal\opensocial_guests\Spaces;
 use Drupal\user\LoginFinalizer;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -26,6 +27,7 @@ final class Guests extends ControllerBase {
     private readonly CsrfTokenGenerator $csrfToken,
     private readonly LoginFinalizer $login,
     private readonly RouteProviderInterface $routes,
+    private readonly Likes $likes,
   ) {}
 
   /**
@@ -40,6 +42,7 @@ final class Guests extends ControllerBase {
         'guest' => TRUE,
         'invite' => $this->spaces->invite($space),
         'people' => array_values(array_map(static fn ($guest): string => $guest->uuid(), $guests)),
+        'likes' => (object) $this->likes->all(),
       ];
     }
     return new JsonResponse($answer, headers: ['Cache-Control' => 'private, no-store']);

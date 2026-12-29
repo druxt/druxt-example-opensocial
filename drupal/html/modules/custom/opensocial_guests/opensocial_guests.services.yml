@@ -6,6 +6,8 @@ services:
   Drupal\opensocial_guests\Guests:
     arguments:
       $lock: '@lock'
+  Drupal\opensocial_guests\Likes: {}
+  Drupal\opensocial_guests\Membership: {}
   Drupal\opensocial_guests\Text: {}
 
   cache_context.guest_space:

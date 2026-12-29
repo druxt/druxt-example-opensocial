@@ -17,3 +17,27 @@ opensocial_guests.join:
     _content_type_format: json
     _format: json
     _user_is_logged_in: 'FALSE'
+
+# Likes something, or takes the like back.
+opensocial_guests.like:
+  path: /opensocial/guests/like
+  defaults:
+    _controller: '\Drupal\opensocial_guests\Controller\Clicks::like'
+  methods: [POST]
+  requirements:
+    _content_type_format: json
+    _format: json
+    _csrf_request_header_token: 'TRUE'
+    _user_is_logged_in: 'TRUE'
+
+# Joins a group, or leaves it.
+opensocial_guests.member:
+  path: /opensocial/guests/member
+  defaults:
+    _controller: '\Drupal\opensocial_guests\Controller\Clicks::member'
+  methods: [POST]
+  requirements:
+    _content_type_format: json
+    _format: json
+    _csrf_request_header_token: 'TRUE'
+    _user_is_logged_in: 'TRUE'

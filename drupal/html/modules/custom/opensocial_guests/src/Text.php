@@ -47,8 +47,10 @@ final class Text {
    * @param bool $html
    *   Whether it is a formatted text. The site puts what a guest types in
    *   paragraphs, and those are all it may have.
+   * @param bool $long
+   *   Whether it may be longer than a line. A formatted text may.
    */
-  public function problemIn(string $value, bool $html = FALSE): ?string {
+  public function problemIn(string $value, bool $html = FALSE, bool $long = FALSE): ?string {
     if ($html) {
       $value = preg_replace('#</?p>|<br ?/?>#i', "\n", $value);
       if (preg_match('/<[^\s\d<]/', $value)) {
@@ -57,7 +59,7 @@ final class Text {
       $value = Html::decodeEntities($value);
     }
     $limits = $this->config->get('opensocial_guests.settings')->get('limits');
-    $most = $limits[$html ? 'text' : 'line'];
+    $most = $limits[$html || $long ? 'text' : 'line'];
     if (mb_strlen(trim($value)) > $most) {
       return "Keep it under $most characters.";
     }

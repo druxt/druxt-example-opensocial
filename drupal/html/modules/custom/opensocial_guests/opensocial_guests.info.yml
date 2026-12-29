@@ -6,5 +6,10 @@ core_version_requirement: ^11.3
 dependencies:
   - drupal:comment
   - drupal:user
+  - group:group
+  - like_and_dislike:like_and_dislike
   - opensocial_demo:opensocial_demo
   - profile:profile
+  - social:activity_creator
+  - social:social_post
+  - votingapi:votingapi
