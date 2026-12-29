@@ -358,6 +358,7 @@ a.os-row:hover .os-name {
   position: sticky;
   top: var(--os-top);
   z-index: 10;
+  margin-bottom: 1.5rem;
 }
 .os-bar {
   background: #fff;
@@ -368,11 +369,8 @@ a.os-row:hover .os-name {
   border-radius: 0 0 0.75rem 0.75rem;
   box-shadow: 0 6px 16px rgb(20 33 29 / 14%);
 }
-.os-stick + * {
-  margin-top: 1.5rem;
-}
-.os-stack > .os-stick + * {
-  margin-top: 0;
+.os-stack > .os-stick {
+  margin-bottom: 0;
 }
 .os-slim {
   min-width: 0;

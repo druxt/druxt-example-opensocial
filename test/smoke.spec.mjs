@@ -703,6 +703,20 @@ test.describe('smoke: the example tools', () => {
     await expect(panel(page, NOTE)).toBeHidden()
   })
 
+  // The note was all that kept a list off the bar above it.
+  for (const [path, first] of [
+    ['/all-topics', '.card'],
+    ['/community-events', '.os-month'],
+  ]) {
+    test(`the list on ${path} keeps its distance with the notes off`, async ({ page }) => {
+      await readAs(page, 'chrishall', path)
+      await press(bar(page).getByRole('button', { name: 'Notes' }), 'aria-pressed', 'false')
+      const filter = await content(page).locator('.os-bar').boundingBox()
+      const list = await content(page).locator(first).first().boundingBox()
+      expect(list.y - (filter.y + filter.height)).toBeGreaterThanOrEqual(16)
+    })
+  }
+
   test('a note folds out what Drupal answers', async ({ page }) => {
     await page.goto('/')
     const raw = panel(page, NOTE).getByRole('button', { name: 'Raw JSON:API' })

@@ -31,6 +31,8 @@ Changes to this example are recorded here. The format is
 - The stream and a group's page no longer carry a component's data as attributes,
   such as `comments="[object Object]"`.
 - A link to another site in Drupal's main menu goes there.
+- The lists of topics and events keep their space under the filter bar with the
+  notes off.
 
 ### Removed
 
