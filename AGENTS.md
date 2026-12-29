@@ -36,12 +36,16 @@ the root package and runs `npm run dev` in the visitor's browser.
   on no server cache for their requests, and keep `Cache-Control: private` on the
   pages. `test/session.test.mjs` and the smoke spec ask as several people at once.
   The development server hides such a fault, so run `npm run test:smoke:built`.
+- **`drupal/` is for the live site alone.** `npm run dev` and StackBlitz never
+  read it. The mock records the same Open Social, so change both versions
+  together. Its `opensocial_demo` module lists what JSON:API may write, and a
+  form for anything else needs its type added there.
 - **Show no control Drupal refuses.** The mock answers 405 to a post, a like,
   joining a group and enrolling, so the pages have none of them.
 - **Bulma first.** Use its parts and its variables before writing CSS, and add no
   other UI framework. `assets/css/site.css` has what Bulma has no part for.
 - **The screenshots are GPL-2.0-or-later**, as they show Open Social's demo
-  content. The rest is MIT. Take no code from Open Social's theme.
+  content, and so is `drupal/`. The rest is MIT. Take no code from Open Social's theme.
 - **The smoke spec finds things as a reader does**: by heading, link name and
   visible text. No class selectors and no framework globals such as
   `window.$nuxt`, so the same spec can pass on a later Nuxt.
@@ -65,29 +69,31 @@ the root package and runs `npm run dev` in the visitor's browser.
 
 ## Layout
 
-| Path               | Purpose                                                                |
-| ------------------ | ---------------------------------------------------------------------- |
-| `example.json`     | The example's manifest, which the list of Druxt examples reads         |
-| `nuxt.config.js`   | The site: Druxt pointed at the mock, the styles and the bar            |
-| `components/`      | This site's own parts, and Druxt's wrappers in `druxt/`                |
-| `pages/`           | The home page, the forms, and the paths Drupal's router leaves out     |
-| `server/`          | Signing in to Drupal and out again                                     |
-| `store/`           | Who is reading, what stays open, and the comments being sent           |
-| `reading-as/`      | The people to read as, and the bar's control for them                  |
-| `mock/`            | What the mock answers beyond its recording                             |
-| `mixins/`          | What the topic and event pages share                                   |
-| `layouts/`         | What stays around every page, and the "Page not found" page            |
-| `middleware/`      | Sends a visitor to log in, from a form                                 |
-| `plugins/`         | Links in Drupal's HTML, and what a request to Drupal needs             |
-| `assets/css/`      | Bulma's variables, and the rules Bulma has no part for                 |
-| `utils/`           | How Open Social stores things, and what a form sends                   |
-| `DEMO.md`          | The first-visit guide, in the file list                                |
-| `guide.json`       | The same steps, for "Try it" in the site                               |
-| `scripts/`         | What `npm run dev` runs: `@druxt/example-tools` with this preset       |
-| `test/`            | Jest tests for the logic, the guide and `tools/`, and the smoke spec   |
-| `tools/`           | The lint and test tools, their configuration and the repository checks |
-| `.githooks/`       | Committed hooks, enabled by `npm run tools:install`                    |
-| `.gitlab/scripts/` | Content checks, copied from the standard                               |
+| Path               | Purpose                                                                 |
+| ------------------ | ----------------------------------------------------------------------- |
+| `example.json`     | The example's manifest, which the list of Druxt examples reads          |
+| `nuxt.config.js`   | The site: Druxt pointed at the mock, the styles and the bar             |
+| `components/`      | This site's own parts, and Druxt's wrappers in `druxt/`                 |
+| `pages/`           | The home page, the forms, and the paths Drupal's router leaves out      |
+| `server/`          | Signing in to Drupal and out again                                      |
+| `store/`           | Who is reading, what stays open, and the comments being sent            |
+| `reading-as/`      | The people to read as, and the bar's control for them                   |
+| `mock/`            | What the mock answers beyond its recording                              |
+| `mixins/`          | What the topic and event pages share                                    |
+| `layouts/`         | What stays around every page, and the "Page not found" page             |
+| `middleware/`      | Sends a visitor to log in, from a form                                  |
+| `plugins/`         | Links in Drupal's HTML, and what a request to Drupal needs              |
+| `assets/css/`      | Bulma's variables, and the rules Bulma has no part for                  |
+| `utils/`           | How Open Social stores things, and what a form sends                    |
+| `drupal/`          | The Drupal behind the live site, installed from code                    |
+| `.docker/`         | The live site's images. `.lagoon.yml` and `docker-compose.yml` use them |
+| `DEMO.md`          | The first-visit guide, in the file list                                 |
+| `guide.json`       | The same steps, for "Try it" in the site                                |
+| `scripts/`         | What `npm run dev` runs: `@druxt/example-tools` with this preset        |
+| `test/`            | Jest tests for the logic, the guide and `tools/`, and the smoke spec    |
+| `tools/`           | The lint and test tools, their configuration and the repository checks  |
+| `.githooks/`       | Committed hooks, enabled by `npm run tools:install`                     |
+| `.gitlab/scripts/` | Content checks, copied from the standard                                |
 
 The configuration files at the root that only point into `tools/`
 (`eslint.config.js`, `commitlint.config.js`, `jest.config.js`) are there

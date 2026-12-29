@@ -1,0 +1,12 @@
+.git
+.nuxt
+**/node_modules
+test
+tools
+# What composer install brings, and what one site has.
+drupal/vendor
+drupal/recipes
+drupal/drush
+drupal/html/*
+!drupal/html/modules
+drupal/html/modules/contrib

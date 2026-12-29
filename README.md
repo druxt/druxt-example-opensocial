@@ -106,4 +106,4 @@ The site needs Open Social with its demo content, and the [Druxt module](https:/
 
 ## Licence
 
-[MIT](LICENSE), except the screenshots in `docs/`. They show [Open Social](https://www.drupal.org/project/social)'s demo content, which is GPL-2.0-or-later.
+[MIT](LICENSE), except the screenshots in `docs/`. They show [Open Social](https://www.drupal.org/project/social)'s demo content, which is GPL-2.0-or-later. So is [drupal/](drupal/README.md), the Drupal behind the live site.

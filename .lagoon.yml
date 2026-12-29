@@ -1,0 +1,36 @@
+---
+docker-compose-yaml: docker-compose.yml
+
+# The site, and the Drupal it reads. Drupal has no route: a visitor reaches it
+# only through the site, and docker-compose.yml keeps Lagoon from making it one.
+# Any branch but production is on a route that Lagoon makes for the site.
+routes:
+  autogenerate:
+    insecure: Redirect
+
+environments:
+  # The live demo. 1.0.x is merged into it to go live: see CONTRIBUTING.md.
+  production:
+    autogenerateRoutes: false
+    routes:
+      - app:
+          - social.demo.druxtjs.org:
+              tls-acme: true
+              insecure: Redirect
+    cronjobs:
+      # What visitors wrote is gone once a day.
+      - name: reset the demo
+        schedule: '0 16 * * *'
+        command: /app/.devtools/demo-reset
+        service: cli
+
+tasks:
+  post-rollout:
+    - run:
+        name: install the demo
+        command: .devtools/provision
+        service: cli
+    - run:
+        name: keep the fresh demo
+        command: .devtools/demo-snapshot
+        service: cli

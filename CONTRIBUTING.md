@@ -100,6 +100,40 @@ Nuxt. When you add a wrapper, add a line to the spec that fails without it. The 
 writes topics, events and comments, so never point it at a site you want to keep
 as it is.
 
+## The live site
+
+The live site runs on Lagoon from the `production` branch. It reads a Drupal of
+its own, which [drupal/](drupal/README.md) installs from code at each deploy. The
+site is the only way in: Drupal has no public address.
+
+| Service   | What it is                                   |
+| --------- | -------------------------------------------- |
+| `app`     | The site, at `social.demo.druxtjs.org`       |
+| `nginx`   | Drupal, with `php` beside it                 |
+| `cli`     | Installs the demo, and puts it back each day |
+| `mariadb` | Drupal's database                            |
+
+| To                 | Do this                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------- |
+| Put `1.0.x` live   | Open a pull request from `1.0.x` into `production`, and choose **Create a merge commit**    |
+| Fix the live site  | Fix it on `1.0.x` first, then put `1.0.x` live                                              |
+| Take a change back | Revert it on `1.0.x`, then put `1.0.x` live. A later merge skips what `production` reverted |
+
+A squash into `production` makes the next pull request conflict.
+
+To try the images:
+
+```sh
+docker compose up --build --detach
+docker compose exec cli .devtools/provision
+docker compose exec cli .devtools/demo-snapshot
+```
+
+Then open <http://localhost:3000>. The image of the site is built against the
+mock, as there is no Drupal while an image is built. The mock is a recording of
+the same Open Social, at the version `drupal/composer.json` names. Change both
+together.
+
 ## Dependency advisories
 
 `npm run lint:audit` audits what a visitor installs. Nuxt 2 is at the end of
