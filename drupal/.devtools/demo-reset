@@ -45,5 +45,6 @@ find "$PRIVATE" -mindepth 1 -maxdepth 1 ! -name '.demo-*' ! -name salt -exec rm 
 tar -C "$FILES" -xzf "$DIR/files.tgz"
 
 drush cache:rebuild > /dev/null
+drush php:script .devtools/event-dates.php -- "$(cat "$DIR/taken")"
 rm -f "$FILES/.provisioning"
 echo "==> Done"
