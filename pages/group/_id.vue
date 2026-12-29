@@ -3,7 +3,7 @@
      router leaves groups out, so this has their addresses. -->
 <template>
   <div class="os-stack">
-    <DruxtEntity :type="group.type" :value="group" :belongs="belongs" />
+    <DruxtEntity :type="group.type" :value="group" />
     <StickyBar v-slot="{ stuck }">
       <nav class="tabs os-bar" aria-label="In this group">
         <span v-if="stuck" class="os-row os-slim is-hidden-mobile" aria-hidden="true">
@@ -55,6 +55,10 @@
 import { groupIds, person, pictureOf, related } from '~/utils/social'
 
 export default {
+  // For the wrapper that draws the top, components/druxt/entity/group/FlexibleGroup.vue.
+  provide() {
+    return { belongs: () => this.belongs }
+  },
   middleware: 'member',
 
   // Open Social lets nobody filter by group over JSON:API, so this asks for all
