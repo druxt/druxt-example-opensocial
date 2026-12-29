@@ -157,6 +157,15 @@ describe('the login page', () => {
     expect(jar(answer)).toContain('SESSab12=michelleclark-1')
   })
 
+  test('tells Drupal which address asks, when the host does', async () => {
+    const { ask, handle } = open()
+    await login(handle, 'name=chrishall&pass=chrishall', { 'x-forwarded-for': '192.0.2.1' })
+    await login(handle, 'name=chrishall&pass=chrishall')
+    const [first, second] = ask.mock.calls.map(([, { headers }]) => headers)
+    expect(first['x-forwarded-for']).toBe('192.0.2.1')
+    expect(second).not.toHaveProperty('x-forwarded-for')
+  })
+
   test.each([
     ['a wrong password', 'name=chrishall&pass=no'],
     ['nothing', ''],
