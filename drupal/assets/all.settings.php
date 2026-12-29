@@ -35,8 +35,10 @@ $settings['opensocial_demo_url'] = getenv('SITE_URL') ?: getenv('LAGOON_ROUTE') 
 
 // Only the site asks Drupal, and it names the visitor's address when they sign
 // in or join. server/address.js works out which that is. Drupal counts by it.
+// The web server in front of PHP may have read it already. Then the request comes
+// from a public address, which is the visitor's, and the header is not read again.
 $settings['reverse_proxy'] = TRUE;
-$settings['reverse_proxy_addresses'] = [$_SERVER['REMOTE_ADDR'] ?? '127.0.0.1'];
+$settings['reverse_proxy_addresses'] = \Symfony\Component\HttpFoundation\IpUtils::PRIVATE_RANGES;
 $settings['reverse_proxy_trusted_headers'] = 2;
 
 // What Drupal asks of MySQL and MariaDB.
