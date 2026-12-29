@@ -59,7 +59,7 @@ Nuxt changes the page and leaves the layout alone. So these are in `layouts/defa
 | A visitor      | 8                 | 4     | What is public                             |
 | Chris Hall     | 21                | 15    | And what is for the community              |
 | Susan Williams | 23                | 18    | And what is for the Springfield board only |
-| Ben Flórez     | 23                | 18    | Everything, as the site's manager          |
+| Site manager   | 23                | 18    | Everything, in a group or not              |
 
 ## How it works
 

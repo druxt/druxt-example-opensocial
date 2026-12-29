@@ -96,7 +96,7 @@ const READERS = [
   },
   {
     id: 'benflorez',
-    name: 'Ben Flórez',
+    name: 'Site manager',
     content: 23,
     posts: 18,
     greeting: 'Drupal decides what Ben reads.',
@@ -130,6 +130,15 @@ test.describe('smoke: who is reading', () => {
       ).toHaveAttribute('aria-pressed', 'true')
     })
   }
+
+  test('the site manager is named as one, on every page', async ({ page }) => {
+    await readAs(page, 'benflorez')
+    await expect(content(page).getByText('Site manager', { exact: true })).toBeVisible()
+    await page.goto('/community-events')
+    await expect(
+      page.getByRole('group', { name: 'Reading as' }).getByRole('button', { pressed: true })
+    ).toHaveText('Site manager')
+  })
 
   test('a visitor is welcomed, and meets no member controls', async ({ page }) => {
     await page.goto('/')

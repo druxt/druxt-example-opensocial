@@ -1,4 +1,4 @@
-import { READERS, VISITOR } from './readers'
+import { MANAGER, READERS, VISITOR } from './readers'
 
 /**
  * The choice of reader, as the example tools draw it: in a row in a wide bar,
@@ -10,7 +10,10 @@ export default {
   title: 'Reading as',
   heading: 'Same page, read by',
   name: 'reader',
-  choices: READERS.map(({ id, title }) => ({ id, title })),
+  // A wide bar shows the title alone, and a menu the detail under it.
+  choices: READERS.map(({ id, role, title }) =>
+    id === MANAGER ? { id, title: role, detail: title } : { id, title, detail: role }
+  ),
   current: ({ store }) => store.state.reader.account || VISITOR,
   choose: (id) => {
     const url = new URL(window.location)
