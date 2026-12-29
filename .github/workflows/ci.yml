@@ -274,11 +274,13 @@ jobs:
           docker compose exec -T cli .devtools/demo-reset
 
       # On a Drupal of its own, as these write. The site's image has Node. Drupal
-      # says where an error came from, for a test that fails to print.
+      # shows no errors, as they would change the pages these compare. It keeps
+      # them in a log, which goes before the last check: the live site has none.
       - name: Test what keeps the guests apart
         run: |
-          docker compose exec -T --env DRUSH_OPTIONS_URI="$SITE_URL" cli vendor/bin/drush config:set --yes system.logging error_level verbose
+          docker compose exec -T --env DRUSH_OPTIONS_URI="$SITE_URL" cli vendor/bin/drush pm:install --yes dblog
           docker compose run --rm --no-deps --volume "$PWD/drupal/tests:/tests:ro" --env DRUPAL_URL=http://nginx:8080 app node --test /tests/isolation.test.mjs /tests/limits.test.mjs
+          docker compose exec -T --env DRUSH_OPTIONS_URI="$SITE_URL" cli vendor/bin/drush pm:uninstall --yes dblog
           docker compose exec -T --env DRUSH_OPTIONS_URI="$SITE_URL" cli vendor/bin/drush php:script tests/inside.php
 
       - name: Read a page from it
@@ -309,6 +311,10 @@ jobs:
           npm run test:smoke:install
           npx --prefix test playwright install --with-deps chromium
           SMOKE_BASE_URL=http://localhost:3000 npm test --prefix test -- guests
+
+      - name: Say what Drupal logged
+        if: failure()
+        run: docker compose exec -T --env DRUSH_OPTIONS_URI="$SITE_URL" cli vendor/bin/drush watchdog:show --severity-min=Error --count=20 --extended || echo 'No log.'
 
       - if: ${{ failure() }}
         run: docker compose logs
