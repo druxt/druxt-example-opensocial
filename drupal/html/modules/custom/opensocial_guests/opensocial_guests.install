@@ -65,4 +65,11 @@ function opensocial_guests_install(bool $is_syncing): void {
     $uri = $files->copy($picture, $directory . '/' . basename($picture), FileExists::Replace);
     File::create(['uri' => $uri, 'uid' => 1, 'status' => 1])->save();
   }
+
+  // Open Social saves the logo in its footer when it first draws a page. Only a
+  // guest may cause a save, so a member's first page would fail.
+  $blocks = \Drupal::entityTypeManager()->getStorage('block');
+  foreach ($blocks->loadByProperties(['plugin' => 'social_footer_powered_by_block']) as $block) {
+    $block->getPlugin()->build();
+  }
 }
