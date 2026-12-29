@@ -40,6 +40,12 @@ the root package and runs `npm run dev` in the visitor's browser.
   read it. The mock records the same Open Social, so change both versions
   together. Its `opensocial_demo` module lists what JSON:API may write, and a
   form for anything else needs its type added there.
+- **What a guest writes stays in their space.** Only the live Drupal makes guests,
+  and the site finds out by asking it: never add a setting for it. Everything that
+  keeps spaces apart is in the `opensocial_guests` module, and nothing in it names a
+  type of content. After a change to `drupal/`, run its tests: `drupal/README.md`.
+- **A visitor's address comes from `server/address.js`.** Never pass on
+  `X-Forwarded-For` as it came.
 - **Show no control Drupal refuses.** The mock answers 405 to a post, a like,
   joining a group and enrolling, so the pages have none of them.
 - **Bulma first.** Use its parts and its variables before writing CSS, and add no
@@ -75,13 +81,13 @@ the root package and runs `npm run dev` in the visitor's browser.
 | `nuxt.config.js`   | The site: Druxt pointed at the mock, the styles and the bar             |
 | `components/`      | This site's own parts, and Druxt's wrappers in `druxt/`                 |
 | `pages/`           | The home page, the forms, and the paths Drupal's router leaves out      |
-| `server/`          | Signing in to Drupal and out again                                      |
+| `server/`          | Signing in to Drupal and out again, and joining as a guest              |
 | `store/`           | Who is reading, what stays open, and the comments being sent            |
 | `reading-as/`      | The people to read as, and the bar's control for them                   |
 | `mock/`            | What the mock answers beyond its recording                              |
 | `mixins/`          | What the topic and event pages share                                    |
 | `layouts/`         | What stays around every page, and the "Page not found" page             |
-| `middleware/`      | Sends a visitor to log in, from a form                                  |
+| `middleware/`      | Sends who can't write to log in or to join, from a form                 |
 | `plugins/`         | Links in Drupal's HTML, and what a request to Drupal needs              |
 | `assets/css/`      | Bulma's variables, and the rules Bulma has no part for                  |
 | `utils/`           | How Open Social stores things, and what a form sends                    |

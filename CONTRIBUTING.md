@@ -134,6 +134,24 @@ mock, as there is no Drupal while an image is built. The mock is a recording of
 the same Open Social, at the version `drupal/composer.json` names. Change both
 together.
 
+### Guests
+
+On the live site a visitor can join as a guest and write. The mock makes no
+guests, so `npm run dev` shows nothing of it, and `test/guests.spec.mjs` is
+skipped there. To work on it, run [the Drupal in drupal/](drupal/README.md) with
+the site in front of it:
+
+```sh
+PROXIES=1 DRUXT_BASE_URL=http://127.0.0.1:8888 npm run dev
+SMOKE_BASE_URL=http://localhost:3000 npm test --prefix test -- guests
+```
+
+The other tests in `test/` that write do so as the demo's people, who can't write
+there, so those are skipped in turn.
+
+After the first deploy, check that Lagoon has one proxy: join from two networks,
+and see that the `flood` table has two addresses, neither of them a private one.
+
 ## Dependency advisories
 
 `npm run lint:audit` audits what a visitor installs. Nuxt 2 is at the end of

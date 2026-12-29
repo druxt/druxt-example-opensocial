@@ -11,7 +11,7 @@
 import { isOwn, pageOf } from '~/utils/social'
 
 export default {
-  middleware: 'member',
+  middleware: 'writer',
   async asyncData({ error, params, store }) {
     const route = await store.dispatch('druxtRouter/getRoute', `/node/${params.nid}`)
     const { type, uuid } = route.props || {}

@@ -4,7 +4,11 @@ export default async ({ req, res, store }) => {
   // A page is its reader's alone, so nothing between here and them may keep it.
   res.setHeader('Cache-Control', 'private, no-store')
   res.setHeader('Vary', 'Cookie')
-  if (!/(?:^|;\s*)S?SESS[0-9a-f]+=/.test(req.headers.cookie || '')) return
+  const signedIn = /(?:^|;\s*)S?SESS[0-9a-f]+=/.test(req.headers.cookie || '')
   // With no answer the page is a visitor's, and says so when it can't be read.
-  await store.dispatch('reader/read').catch(() => {})
+  await Promise.all(
+    ['reader/askGuests', signedIn && 'reader/read']
+      .filter(Boolean)
+      .map((action) => store.dispatch(action).catch(() => {}))
+  )
 }

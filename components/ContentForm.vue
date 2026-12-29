@@ -6,7 +6,7 @@
       :resource="resource"
       :check="ready"
       :action="action"
-      @refused="$emit('refused')"
+      @refused="refused"
       @saved="$emit('saved', $event)"
     >
       <FormField v-slot="box" label="Title" name="title" :problem="problems.title">
@@ -40,14 +40,17 @@
             </FormField>
           </div>
         </div>
-        <FormField v-slot="box" label="Place" name="place">
+        <FormField v-slot="box" label="Place" name="place" :problem="problems.place">
           <input v-bind="box" v-model="form.place" class="input" type="text" maxlength="255" />
         </FormField>
       </template>
       <FormField v-slot="box" label="Text" name="body" :problem="problems.body">
         <textarea v-bind="box" v-model="form.body" class="textarea" :rows="short ? 3 : 8" />
       </FormField>
-      <FormField v-slot="box" label="Who can read it" name="visibility">
+      <p v-if="$store.state.reader.space" class="os-meta mb-3">
+        Only people with your invite link see this.
+      </p>
+      <FormField v-else v-slot="box" label="Who can read it" name="visibility">
         <div class="select">
           <select v-bind="box" v-model="form.visibility">
             <option value="public">Public</option>
@@ -63,7 +66,7 @@
 </template>
 
 <script>
-import { formOf, problemsIn, resourceOf } from '~/utils/writing'
+import { formOf, problemsFrom, problemsIn, resourceOf } from '~/utils/writing'
 
 export default {
   provide() {
@@ -101,10 +104,19 @@ export default {
     },
   },
   methods: {
+    /** Puts what Drupal says about a box at that box. */
+    refused(answer) {
+      this.show(problemsFrom(answer))
+      this.$emit('refused')
+    },
     /** Whether the form can be sent. If not, it says why, and goes to the first box to mend. */
     ready() {
-      this.problems = problemsIn(this.type, this.form)
-      const [first] = Object.keys(this.problems)
+      return this.show(problemsIn(this.type, this.form))
+    },
+    /** Says what is wrong at each box, and whether nothing is. */
+    show(problems) {
+      this.problems = problems
+      const [first] = Object.keys(problems)
       if (first) this.$el.querySelector(`[name=${first}]`).focus()
       return !first
     },

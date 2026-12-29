@@ -3,7 +3,10 @@
 <template>
   <Listing v-slot="{ items }" type="node--topic">
     <PageHead title="Topics" :count="items.length">
-      <WriteTopic v-if="$store.state.reader.uuid" class="button" />
+      <WriteTopic v-if="$store.getters['reader/writes']" class="button" />
+      <JoinGuest v-else-if="$store.getters['reader/joins']" to="/node/add/topic"
+        >Join as a guest to write</JoinGuest
+      >
     </PageHead>
     <FilterBar name="kind" label="Kinds of topic" every="All" :options="kindsIn(items)" />
     <ListNote

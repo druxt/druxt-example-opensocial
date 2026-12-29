@@ -6,12 +6,17 @@ import { commentOf, reasonOf } from '~/utils/writing'
 export const state = () => ({
   drafts: {},
   sending: [],
+  // Why Drupal refused one, until it is written again.
+  problems: {},
   // Goes up when Drupal has other comments than before.
   changes: 0,
 })
 
 export const mutations = {
-  write: (state, { id, text }) => (state.drafts = { ...state.drafts, [id]: text }),
+  write(state, { id, problem = '', text }) {
+    state.drafts = { ...state.drafts, [id]: text }
+    state.problems = { ...state.problems, [id]: problem }
+  },
   start: (state, one) => state.sending.push(one),
   end: (state, one) => (state.sending = state.sending.filter((other) => other !== one)),
   changed: (state) => state.changes++,
@@ -41,9 +46,10 @@ export const actions = {
         payload: { comment: data.data, entity, text },
       })
     } catch (error) {
-      commit('write', { id, text: both(text, state.drafts[id]) })
+      const problem = reasonOf((error.response || {}).data)
+      commit('write', { id, problem, text: both(text, state.drafts[id]) })
       say({
-        text: `Comment not sent. ${reasonOf((error.response || {}).data)}`,
+        text: `Comment not sent. ${problem}`,
         label: 'Try again',
         action: 'comments/send',
         payload: { entity, field, text },

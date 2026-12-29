@@ -3,8 +3,11 @@
 <template>
   <Listing v-slot="{ items }" type="node--event">
     <PageHead title="Events" :count="items.length">
-      <NuxtLink v-if="$store.state.reader.uuid" class="button" to="/node/add/event"
+      <NuxtLink v-if="$store.getters['reader/writes']" class="button" to="/node/add/event"
         >Plan an event</NuxtLink
+      >
+      <JoinGuest v-else-if="$store.getters['reader/joins']" to="/node/add/event"
+        >Join as a guest to plan one</JoinGuest
       >
     </PageHead>
     <FilterBar name="month" label="Months" every="All months" :options="monthsIn(items)" />

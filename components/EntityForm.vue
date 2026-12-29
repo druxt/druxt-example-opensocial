@@ -24,7 +24,7 @@
 </template>
 
 <script>
-import { reasonOf } from '~/utils/writing'
+import { problemsFrom, reasonOf } from '~/utils/writing'
 
 export default {
   props: {
@@ -39,8 +39,9 @@ export default {
   data: () => ({ busy: false, error: '' }),
   methods: {
     refused(answer) {
-      this.error = reasonOf(answer)
-      this.$emit('refused')
+      // One that is about a box is said there.
+      this.error = Object.keys(problemsFrom(answer)).length ? '' : reasonOf(answer)
+      this.$emit('refused', answer)
     },
     saved(resource) {
       // Druxt keeps the lists it has fetched, and this may belong in one.

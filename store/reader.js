@@ -9,6 +9,10 @@ export const state = () => ({
   // What the pages show of them.
   person: null,
   intro: '',
+  // Whether this Drupal makes guests. The mock does not.
+  guests: false,
+  // A guest's own space: the invite to it, and the UUIDs of who is in it.
+  space: null,
 })
 
 export const mutations = {
@@ -16,11 +20,26 @@ export const mutations = {
 }
 
 export const getters = {
-  /** The name a sentence uses. */
-  first: ({ person }) => ((person || {}).name || '').split(' ')[0],
+  /** The name a sentence uses. A guest's two words are one name. */
+  first: ({ person, space }) => {
+    const { name = '' } = person || {}
+    return space ? name : name.split(' ')[0]
+  },
+  /** Whether they can write. Where there are guests, nobody else can. */
+  writes: ({ guests, space, uuid }) => !!uuid && (!guests || !!space),
+  /** Whether they would have to join as a guest to write. */
+  joins: ({ guests, space }) => guests && !space,
 }
 
 export const actions = {
+  /** Asks whether there are guests here, and for a guest's own space. Without the module there is no such address. */
+  async askGuests({ commit }) {
+    const { data } = await this.$druxt.axios.get('/opensocial/guests')
+    const { guest, invite, people } = data
+    if (typeof guest !== 'boolean') return
+    commit('set', { guests: true, space: guest ? { invite, people } : null })
+  },
+
   /** Asks Drupal who the request's session belongs to. */
   async read({ commit }) {
     const { data: entry } = await this.$druxt.axios.get(this.$druxt.settings.endpoint || '/jsonapi')

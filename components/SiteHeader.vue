@@ -7,9 +7,13 @@
       <div class="os-actions">
         <FindButton />
         <template v-if="reader.uuid">
-          <a class="button is-hidden-desktop" href="/?reader=visitor">Log out</a>
-          <NuxtLink class="button is-hidden-mobile" to="/node/add/event">Plan an event</NuxtLink>
-          <WriteTopic class="button is-primary is-hidden-mobile" />
+          <a class="button is-hidden-desktop" href="/?reader=visitor">{{
+            reader.space ? 'Leave' : 'Log out'
+          }}</a>
+          <template v-if="writes">
+            <NuxtLink class="button is-hidden-mobile" to="/node/add/event">Plan an event</NuxtLink>
+            <WriteTopic class="button is-primary is-hidden-mobile" />
+          </template>
         </template>
         <NuxtLink v-else class="button is-primary" to="/user/login">Log in</NuxtLink>
       </div>
@@ -18,7 +22,9 @@
 </template>
 
 <script>
-import { mapState } from 'vuex'
+import { mapGetters, mapState } from 'vuex'
 
-export default { computed: mapState(['reader']) }
+export default {
+  computed: { ...mapState(['reader']), ...mapGetters('reader', ['writes']) },
+}
 </script>

@@ -43,7 +43,8 @@ export default {
   data: () => ({ busy: false, draft: '', editing: false, error: '' }),
   computed: {
     author: ({ entity }) => authorOf(entity) || { name: 'A member' },
-    own: ({ $store, entity }) => isOwn(entity, $store.state.reader.uuid),
+    own: ({ $store, entity }) =>
+      $store.getters['reader/writes'] && isOwn(entity, $store.state.reader.uuid),
     resource: ({ draft, entity }) => commentOf(draft, { comment: entity }),
   },
   methods: {

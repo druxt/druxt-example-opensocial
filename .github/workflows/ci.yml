@@ -271,6 +271,12 @@ jobs:
           docker compose exec -T cli .devtools/demo-snapshot
           docker compose exec -T cli .devtools/demo-reset
 
+      # On a Drupal of its own, as these write. The site's image has Node.
+      - name: Test what keeps the guests apart
+        run: |
+          docker compose run --rm --no-deps --volume "$PWD/drupal/tests:/tests:ro" --env DRUPAL_URL=http://nginx:8080 app node --test /tests/isolation.test.mjs /tests/limits.test.mjs
+          docker compose exec -T cli vendor/bin/drush php:script tests/inside.php
+
       - name: Read a page from it
         run: |
           curl --silent --show-error --fail --retry 30 --retry-delay 2 --retry-all-errors --output page.html http://127.0.0.1:3000/all-topics
@@ -289,6 +295,16 @@ jobs:
             echo "::error::The page names Drupal's own address."; found '//nginx'; failed=1
           fi
           exit "$failed"
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Join as a guest in a browser
+        run: |
+          npm run test:smoke:install
+          npx --prefix test playwright install --with-deps chromium
+          SMOKE_BASE_URL=http://localhost:3000 npm test --prefix test -- guests
 
       - if: ${{ failure() }}
         run: docker compose logs

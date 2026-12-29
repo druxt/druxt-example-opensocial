@@ -10,7 +10,7 @@
 import { pageOf } from '~/utils/social'
 
 export default {
-  middleware: 'member',
+  middleware: 'writer',
   head: () => ({ title: 'Write a topic' }),
   methods: { pageOf },
 }
