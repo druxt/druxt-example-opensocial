@@ -10,6 +10,8 @@ cd "$(dirname "$0")/.."
 FILES=$PWD/html/sites/default/files
 DIR=$FILES/private/.demo-reset
 
+# The image's Drush takes the address from Lagoon's route, which only Lagoon sets.
+export DRUSH_OPTIONS_URI="${SITE_URL:-${LAGOON_ROUTE:-http://127.0.0.1}}"
 drush() { php -d memory_limit=-1 vendor/bin/drush.php "$@"; }
 
 if [ -e "$FILES/.provisioning" ]; then
