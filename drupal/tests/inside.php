@@ -284,6 +284,8 @@ $shared->delete();
 $check($numbers() === $had, 'the numbers are as they were when a comment is gone: ' . json_encode([$had, $numbers()]));
 $transaction->rollBack();
 
+// For tests/prove: a fault that ends this before here is not one it found.
+echo "Every check ran.\n";
 if ($failed) {
   throw new \RuntimeException("$failed checks failed.");
 }

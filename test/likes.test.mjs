@@ -14,6 +14,7 @@ const store = (post) => {
   const context = {
     commit: (type, value) =>
       type === 'stay/set' ? messages.push(value.message) : mutations[type](own, value),
+    state: own,
     getters: { on: (id) => getters.on(own)(id) },
   }
   return {
@@ -45,6 +46,51 @@ describe('a like', () => {
     set({ p1: { count: 1, mine: true } })
     await toggle(post)
     expect(axios.post.mock.calls[0][1].liked).toBe(false)
+  })
+
+  test('that is pressed again before Drupal answers ends as it was pressed last', async () => {
+    const answers = []
+    const { axios, on, set, toggle } = store(
+      (path, { liked }) =>
+        new Promise((resolve) => {
+          answers.push(() => resolve({ data: { count: liked ? 4 : 3, mine: liked } }))
+        })
+    )
+    set({ p1: { count: 3, mine: false }, p2: { count: 0, mine: false } })
+    // Two presses, of any of the buttons it has on a page.
+    const done = [toggle(post), toggle(post)]
+    expect(on('p1')).toEqual({ count: 3, mine: false })
+    // Another thing does not wait for it.
+    done.push(toggle({ ...post, id: 'p2' }))
+    const asked = () => axios.post.mock.calls.map(([, { id, liked }]) => [id, liked])
+    expect(asked()).toEqual([
+      ['p1', true],
+      ['p2', true],
+    ])
+    answers.splice(0).forEach((answer) => answer())
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(asked().slice(2)).toEqual([['p1', false]])
+    expect(on('p1').mine).toBe(false)
+    done.push(toggle(post), toggle(post))
+    expect(asked()).toHaveLength(3)
+    answers.splice(0).forEach((answer) => answer())
+    await Promise.all(done)
+    expect(on('p1')).toEqual({ count: 3, mine: false })
+    expect(asked()).toHaveLength(3)
+    // The next press is sent as any other.
+    toggle(post)
+    expect(asked()).toHaveLength(4)
+  })
+
+  test('that is refused after one was taken is as Drupal had it last', async () => {
+    let count = 0
+    const { on, set, toggle } = store(async () => {
+      if ((count += 1) === 2) throw new Error()
+      return { data: { count: 5, mine: true } }
+    })
+    set({ p1: { count: 3, mine: false } })
+    await Promise.all([toggle(post), toggle(post)])
+    expect(on('p1')).toEqual({ count: 5, mine: true })
   })
 
   test.each([

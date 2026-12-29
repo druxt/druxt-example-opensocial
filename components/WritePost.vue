@@ -22,7 +22,7 @@ import { postOf, problemsFrom } from '~/utils/writing'
 export default {
   provide: { within: 'write' },
   props: { group: { type: Object, default: null } },
-  data: () => ({ problem: '', text: '' }),
+  data: () => ({ problem: '', sent: '', text: '' }),
   computed: {
     ...mapState(['reader']),
     label: ({ group }) => (group ? 'Write a post in this group' : 'Write a post'),
@@ -31,15 +31,19 @@ export default {
   methods: {
     ready() {
       this.problem = this.text.trim() ? '' : 'Write some text.'
+      this.sent = this.text
       return !this.problem
     },
     refused(answer) {
       this.problem = problemsFrom(answer).post || ''
     },
-    saved() {
-      this.text = ''
+    async saved() {
+      // More may be in the box by now, and that is not in Drupal.
+      if (this.text === this.sent) this.text = ''
       this.$store.commit('stay/set', { message: { text: 'Posted' } })
-      this.$nuxt.refresh()
+      // Nuxt gives back a refresh that is running, which may be from before this.
+      await this.shown
+      this.shown = this.$nuxt.refresh()
     },
   },
 }

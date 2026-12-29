@@ -46,4 +46,8 @@ printf '%s\n' "$INSIDE" | grep '^FAILED: ' || {
   echo "This proves nothing: inside.php found no fault." >&2
   exit 1
 }
+printf '%s\n' "$INSIDE" | grep -q '^Every check ran\.$' || {
+  echo "This proves nothing: inside.php broke off." >&2
+  exit 1
+}
 echo "==> $(count fail) tests notice. The $(count pass) that pass are about a guest's own space."

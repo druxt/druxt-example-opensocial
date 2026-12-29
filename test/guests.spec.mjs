@@ -191,6 +191,34 @@ test.describe('guests', () => {
     await expect(page.getByRole('status')).toContainText('Post deleted')
   })
 
+  test('what is typed while a post is on its way stays in the box', async ({ page }) => {
+    await join(page)
+    const box = page.getByRole('textbox', { name: 'Write a post' })
+    const post = page.getByRole('button', { name: 'Post', exact: true })
+    await until(async () => {
+      await post.click()
+      await expect(box).toHaveAccessibleDescription(/Write some text/, { timeout: 500 })
+    })
+    let answer
+    const held = new Promise((resolve) => (answer = resolve))
+    await page.route('**/jsonapi/post/post', async (route) => {
+      if (route.request().method() === 'POST') await held
+      await route.continue()
+    })
+    await box.fill('Guests: the first')
+    const sent = page.waitForRequest((request) => /post\/post$/.test(request.url()))
+    await post.click()
+    await sent
+    await box.fill('Guests: the second')
+    answer()
+    await expect(page.getByRole('status')).toContainText('Posted')
+    await expect(box).toHaveValue('Guests: the second')
+    // And one that nobody added to leaves the box empty.
+    await post.click()
+    await expect(content(page)).toContainText('Guests: the second')
+    await expect(box).toHaveValue('')
+  })
+
   test('a like is there for the space, and for nobody else', async ({ browser, page }) => {
     const { invite } = await join(page)
     const like = (one) => one.getByRole('button', { name: /^Like Open Social is still evolving/ })
