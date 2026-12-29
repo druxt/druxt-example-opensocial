@@ -576,6 +576,13 @@ test.describe('smoke: the pages', () => {
     expect(html).toMatch(/<a[^>]*href="\/group\/\d+"[^>]*>\s*Board of School Topic Group/)
   })
 
+  test("the server sends no component's data as an attribute", async ({ page }) => {
+    for (const path of ['/', '/group/1', '/all-topics']) {
+      const html = await (await page.request.get(path)).text()
+      expect(html).not.toMatch(/<\w+[^>]*\s(?:comments|belongs|results|display)=/)
+    }
+  })
+
   test('a topic has its comments, with a reply under what it answers', async ({ page }) => {
     await menu(page).getByRole('link', { name: 'Topics' }).click()
     // It opens over the list, at its own address, and is the whole page there.

@@ -26,11 +26,11 @@
 </template>
 
 <script>
+import { DruxtViewsViewMixin } from 'druxt-views'
 import { membersIn, shorten } from '~/utils/social'
 
 export default {
-  // Druxt passes the view's own rows and pager, which this does not use.
-  inheritAttrs: false,
+  mixins: [DruxtViewsViewMixin],
   head: () => ({ title: 'Members' }),
   methods: { membersIn, shorten },
 }

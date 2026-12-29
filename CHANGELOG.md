@@ -26,6 +26,12 @@ Changes to this example are recorded here. The format is
 - Four things to try, in `DEMO.md` and in the site.
 - The bar that the Druxt examples share, from `@druxt/example-tools`.
 
+### Fixed
+
+- The stream and a group's page no longer carry a component's data as attributes,
+  such as `comments="[object Object]"`.
+- A link to another site in Drupal's main menu goes there.
+
 ### Removed
 
 - The first prototype: its Tailwind site, and its Drupal 9 site for Gitpod.

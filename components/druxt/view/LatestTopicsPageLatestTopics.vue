@@ -16,13 +16,13 @@
 </template>
 
 <script>
+import { DruxtViewsViewMixin } from 'druxt-views'
 import { firstOf } from '~/utils/social'
 
 const kindOf = (topic) => (firstOf(topic, 'field_topic_type') || {}).attributes || {}
 
 export default {
-  // Druxt passes the view's own rows and pager, which this does not use.
-  inheritAttrs: false,
+  mixins: [DruxtViewsViewMixin],
   head: () => ({ title: 'Topics' }),
   methods: {
     isShown(topic) {

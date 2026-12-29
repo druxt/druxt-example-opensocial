@@ -3,20 +3,21 @@
      they are all in one row here. -->
 <template>
   <div class="os-links">
-    <NuxtLink
-      v-for="{ icon, text, to } in links"
-      :key="to"
+    <component
+      :is="link.to ? 'NuxtLink' : 'a'"
+      v-for="{ icon, link, text, url } in links"
+      :key="url"
       class="navbar-item"
-      :class="{ 'is-here': to === here }"
-      :aria-current="to === here ? (to === $route.path ? 'page' : 'true') : null"
-      :to="to"
-      ><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="icon" /></svg>{{ text }}</NuxtLink
+      :class="{ 'is-here': url === here }"
+      :aria-current="url === here ? (url === $route.path ? 'page' : 'true') : null"
+      v-bind="link"
+      ><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="icon" /></svg>{{ text }}</component
     >
   </div>
 </template>
 
 <script>
-import { DruxtMenuMixin } from 'druxt-menu'
+import { DruxtMenuMixin, getMenuLinkUrl } from 'druxt-menu'
 import { sectionOf } from '~/utils/sections'
 
 // The bar at the bottom of a phone has a drawing over each word.
@@ -38,15 +39,16 @@ export default {
   mixins: [DruxtMenuMixin],
   computed: {
     here: ({ $route, $store }) => sectionOf($route.path, $store.state.druxtRouter),
-    links: ({ items }) =>
+    links: ({ $links, items }) =>
       flat(items)
-        .map(({ attributes: { title, url } }) => ({
-          icon: ICONS[url],
-          text: short(title),
-          to: url,
+        .map(({ attributes }) => ({
+          text: short(attributes.title),
+          url: getMenuLinkUrl(attributes),
         }))
         // Open Social's own front page of everything, which this site has as its home.
-        .filter(({ to }) => to && to !== '/explore'),
+        .filter(({ url }) => url && url !== '/explore')
+        // A page of this site has a `to`, and another address a `href`.
+        .map(({ text, url }) => ({ icon: ICONS[url], link: $links.resolve(url), text, url })),
   },
 }
 </script>

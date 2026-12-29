@@ -7,7 +7,6 @@
       :key="item.id"
       :type="item.type"
       :value="item"
-      :comments="commentsOn(comments, item.id)"
       mode="activity"
     />
     <button
@@ -26,6 +25,11 @@ import { mapState } from 'vuex'
 import { commentsOn } from '~/utils/social'
 
 export default {
+  // The wrapper of a post draws what was said about it. A prop of the wrapper's
+  // own, given to DruxtEntity, would be an attribute in the page as well.
+  provide() {
+    return { commentsOn: (id) => commentsOn(this.comments, id) }
+  },
   props: { items: { type: Array, required: true } },
   data: () => ({ comments: [] }),
   // What was said about the posts. A topic or an event asks for its own when opened.
@@ -34,6 +38,5 @@ export default {
   },
   // In the store, so that Back finds the stream as long as it was.
   computed: mapState('stream', ['shown']),
-  methods: { commentsOn },
 }
 </script>

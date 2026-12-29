@@ -11,7 +11,7 @@
           <RichText :field="entity.attributes.field_group_description" class="mb-5" />
           <p class="os-line">
             <Visibility :of="entity" what="this group" />
-            <span v-if="belongs" class="os-see">
+            <span v-if="belongs()" class="os-see">
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" /></svg>You
               are a member
             </span>
@@ -27,7 +27,6 @@ import { DruxtEntityMixin } from 'druxt-entity'
 
 export default {
   mixins: [DruxtEntityMixin],
-  inheritAttrs: false,
-  props: { belongs: { type: Boolean, default: false } },
+  inject: { belongs: { default: () => () => false } },
 }
 </script>

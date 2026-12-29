@@ -83,10 +83,10 @@ export default {
   }),
   async fetch() {
     if (this.isEvent) return
-    const { data } = await this.$druxt.getCollection(
-      'taxonomy_term--topic_types',
-      'fields[taxonomy_term--topic_types]=name'
-    )
+    const { data } = await this.$store.dispatch('druxt/getCollection', {
+      type: 'taxonomy_term--topic_types',
+      query: 'fields[taxonomy_term--topic_types]=name',
+    })
     this.kinds = data.map(({ attributes, id }) => ({ id, name: attributes.name }))
   },
   computed: {

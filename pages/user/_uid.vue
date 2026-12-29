@@ -7,9 +7,11 @@
 <script>
 export default {
   middleware: 'member',
-  async asyncData({ $druxt, error, params }) {
-    const query = `filter[drupal_internal__uid]=${encodeURIComponent(params.uid)}`
-    const { data } = await $druxt.getCollection('user--user', query)
+  async asyncData({ error, params, store }) {
+    const { data } = await store.dispatch('druxt/getCollection', {
+      type: 'user--user',
+      query: `filter[drupal_internal__uid]=${encodeURIComponent(params.uid)}`,
+    })
     return data.length ? { uuid: data[0].id } : error({ statusCode: 404, message: '' })
   },
 }
