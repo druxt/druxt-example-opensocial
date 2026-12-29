@@ -24,7 +24,12 @@ export DRUSH_OPTIONS_URI="${SITE_URL:-${LAGOON_ROUTE:-http://127.0.0.1}}"
 mkdir -p "$PRIVATE"
 # The daily reset waits for no one, and this waits for a reset to end.
 exec 9> "$PRIVATE/.demo-lock"
-flock -w 900 9
+# BusyBox, which the image has, can't be told how long to wait.
+for ((tries = 0; tries < 900; tries++)); do
+  if flock -n 9; then break; fi
+  sleep 1
+done
+flock -n 9 || { echo "A reset has run for 15 minutes. Nothing was installed." >&2; exit 1; }
 
 # Web requests answer 503 from here to the end. After a failure they still do:
 # half a site is worse than none, and the next run starts again.
@@ -59,6 +64,13 @@ if [ -z "${LAGOON:-}" ]; then
   # As the image has it, with any change since `composer install`.
   cp assets/all.settings.php "$SITE/all.settings.php"
 fi
+
+step "Waiting for the database"
+for ((tries = 0; tries < 60; tries++)); do
+  if drush sql:query 'SELECT 1' > /dev/null 2>&1; then break; fi
+  sleep 2
+done
+drush sql:query 'SELECT 1' > /dev/null
 
 step "Installing into this database"
 drush status --fields=db-hostname,db-port,db-name
