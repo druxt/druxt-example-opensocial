@@ -62,7 +62,7 @@ final class Text {
       return "Keep it under $most characters.";
     }
     // Letters of other widths and signs nobody sees hide a link or a word.
-    $plain = mb_strtolower(preg_replace('/\p{Cf}+/u', '', \Normalizer::normalize($value, \Normalizer::FORM_KC) ?: ''));
+    $plain = mb_strtolower(preg_replace('/\p{Cf}+/u', '', (string) \Normalizer::normalize($value, \Normalizer::FORM_KC)));
     if ($value !== '' && $plain === '') {
       return 'Write plain text.';
     }

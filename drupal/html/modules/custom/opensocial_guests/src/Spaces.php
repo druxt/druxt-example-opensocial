@@ -105,21 +105,30 @@ final class Spaces {
   }
 
   /**
-   * Marks a new entity, if it comes from a guest or is about something that did.
+   * The space that an entity belongs in, whether or not it has its mark yet.
+   *
+   * It is where it comes from, or what it is about, as an answer to a guest is.
    */
-  public function add(ContentEntityInterface $entity): void {
+  public function belonging(ContentEntityInterface $entity): int {
     $spaces = [$this->joining ?? max(self::SHARED, $this->readBy() ?? self::SHARED), $this->of($entity)];
     foreach ($entity->getFields(FALSE) as $items) {
       array_push($spaces, ...$this->ofTargets($items));
     }
     $spaces = array_unique(array_diff($spaces, [self::SHARED]));
-    if (!$spaces) {
+    // What is about two spaces would tell each about the other.
+    return count($spaces) > 1 ? self::NOBODY : (reset($spaces) ?: self::SHARED);
+  }
+
+  /**
+   * Marks a new entity, if it comes from a guest or is about something that did.
+   */
+  public function add(ContentEntityInterface $entity): void {
+    $space = $this->belonging($entity);
+    if ($space === self::SHARED) {
       return;
     }
     $type = $entity->getEntityTypeId();
     $id = (int) $entity->id();
-    // What is about two spaces would tell each about the other.
-    $space = count($spaces) === 1 ? reset($spaces) : self::NOBODY;
     $this->database->merge('opensocial_guests_mark')
       ->keys(['entity_type' => $type, 'entity_id' => $id])
       ->fields(['space' => $space])

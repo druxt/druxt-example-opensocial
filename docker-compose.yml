@@ -67,6 +67,11 @@ services:
     labels:
       lagoon.type: node
     user: '10000'
+    environment:
+      # This port is open to everyone, with no proxy in front. So the site takes
+      # a visitor's address from the connection. Lagoon reads none of this, and
+      # keeps the image's 1.
+      PROXIES: ${PROXIES:-0}
     ports:
       - '3000:3000'
 

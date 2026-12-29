@@ -14,7 +14,11 @@ COPY=html/modules/$MODULE
 drush() { php -d memory_limit=-1 vendor/bin/drush.php "$@"; }
 
 restore() {
-  drush pm:uninstall --yes "$MODULE" > /dev/null || true
+  # Drupal needs the module's code to take it out, so that stays if it can't.
+  if ! drush pm:uninstall --yes "$MODULE" > /dev/null; then
+    echo "Drupal did not uninstall $MODULE. While it is there, nothing keeps the spaces apart. Uninstall it, then delete drupal/$COPY." >&2
+    exit 1
+  fi
   rm -rf "$COPY"
   drush cache:rebuild > /dev/null
 }

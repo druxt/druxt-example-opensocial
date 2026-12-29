@@ -42,7 +42,8 @@
           <button type="submit" class="button is-primary">Send</button>
         </form>
         <JoinGuest v-else-if="joins">Join as a guest to comment</JoinGuest>
-        <p v-else><NuxtLink to="/user/login">Log in</NuxtLink> to comment.</p>
+        <p v-else-if="!reader.uuid"><NuxtLink to="/user/login">Log in</NuxtLink> to comment.</p>
+        <p v-else>Drupal did not say whether you can comment. Load the page again.</p>
       </div>
     </div>
   </section>

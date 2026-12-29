@@ -34,19 +34,27 @@ final class CommentStatistics extends CoreCommentStatistics {
    * {@inheritdoc}
    */
   public function update(CommentInterface $comment) {
+    // Drupal's own does nothing then, and nor does the rest of this.
+    if (!$this->state->get('comment.maintain_entity_statistics')) {
+      return;
+    }
     $entity = $comment->getCommentedEntity();
     if (!$entity || $this->spaces->of($entity) !== Spaces::SHARED) {
       parent::update($comment);
       return;
     }
-    // What a guest does there leaves them as they are.
-    if ($this->spaces->of($comment) !== Spaces::SHARED) {
+    // What a guest does there leaves them as they are, and so does an answer to
+    // it. Drupal asks for the numbers before a new comment has its mark.
+    if ($this->spaces->belonging($comment) !== Spaces::SHARED) {
       return;
     }
     parent::update($comment);
     $guests = $this->database->select('opensocial_guests_mark', 'm')
       ->fields('m', ['entity_id'])
       ->condition('entity_type', 'user');
+    $hidden = $this->database->select('opensocial_guests_mark', 'h')
+      ->fields('h', ['entity_id'])
+      ->condition('entity_type', 'comment');
     $comments = $this->database->select('comment_field_data', 'c')
       ->fields('c', ['cid', 'changed', 'uid'])
       ->condition('entity_id', $entity->id())
@@ -55,7 +63,9 @@ final class CommentStatistics extends CoreCommentStatistics {
       ->condition('status', CommentInterface::PUBLISHED)
       ->condition('default_langcode', 1)
       ->condition('uid', $guests, 'NOT IN')
+      ->condition('cid', $hidden, 'NOT IN')
       ->orderBy('created', 'DESC')
+      ->orderBy('cid', 'DESC')
       ->execute()
       ->fetchAll();
     $last = $comments[0] ?? NULL;

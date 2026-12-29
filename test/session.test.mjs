@@ -209,7 +209,7 @@ describe('joining as a guest', () => {
     const { handle, live } = open()
     const member = await send(handle, '/?reader=chrishall')
     const answer = await press(handle, body, { ...ours, cookie: jar(member) })
-    expect(answer.headers.Location).toBe(`/join?refused=${why}`)
+    expect(new URL(answer.headers.Location, 'http://a.test').searchParams.get('refused')).toBe(why)
     expect(answer.cookies).toEqual([])
     expect(live.size).toBe(1)
   })
@@ -222,8 +222,23 @@ describe('joining as a guest', () => {
   ])('refuses a form %s', async (name, headers) => {
     const { ask, handle } = open()
     const answer = await press(handle, '', headers)
-    expect(answer.headers.Location).toBe('/join?refused=other')
+    expect(answer.headers.Location).toBe('/join?refused=other&own=1')
     expect(ask).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    ['the invite and the page', 'invite=busy&to=/3?a=1', 'often&to=%2F3%3Fa%3D1#busy'],
+    ['that there was no invite', 'name=&to=/', 'other&own=1'],
+    ['no invite that has ended', 'invite=old&to=/3', 'ended&to=%2F3&own=1'],
+    ['no page of another site', 'invite=busy&to=//a.test', 'often&to=%2Fa.test#busy'],
+    ['no more than an invite', 'invite=bu%0D%0Asy&to=/', 'other#bu%0D%0Asy'],
+  ])('that failed can be tried again, with %s', async (name, body, left) => {
+    const ask = jest.fn(async (address, { body: sent }) => {
+      const { invite } = JSON.parse(sent)
+      return new Response('{}', { status: { busy: 429, old: 404 }[invite] || 503 })
+    })
+    const { headers } = await press(createSession('http://drupal.test', ask), body)
+    expect(headers.Location).toBe(`/join?refused=${left}`)
   })
 
   test('never sends the browser to another site', async () => {
@@ -236,7 +251,7 @@ describe('joining as a guest', () => {
     const { next } = await send(handle, '/join')
     expect(next).toHaveBeenCalledWith()
     const bar = await send(handle, '/?reader=guest')
-    expect(bar.headers.Location).toBe('/join')
+    expect(bar.headers.Location).toBe('/join?own=1')
     expect(ask).not.toHaveBeenCalled()
   })
 })
@@ -249,6 +264,7 @@ describe('the address of a visitor', () => {
 
   test.each([
     ['is the connection, with no proxy to believe', '192.0.2.1', undefined, '10.0.0.1'],
+    ['is the connection, with a host that says it has none', '192.0.2.1', '0', '10.0.0.1'],
     ['is what the one proxy saw', '203.0.113.9, 192.0.2.1', 1, '192.0.2.1'],
     ['is what the first of two saw', '203.0.113.9, 192.0.2.1, 10.0.0.2', '2', '192.0.2.1'],
     ['is the connection, when there are fewer than there should be', '192.0.2.1', 2, '10.0.0.1'],

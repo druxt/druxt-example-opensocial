@@ -6,9 +6,5 @@ export default async ({ req, res, store }) => {
   res.setHeader('Vary', 'Cookie')
   const signedIn = /(?:^|;\s*)S?SESS[0-9a-f]+=/.test(req.headers.cookie || '')
   // With no answer the page is a visitor's, and says so when it can't be read.
-  await Promise.all(
-    ['reader/askGuests', signedIn && 'reader/read']
-      .filter(Boolean)
-      .map((action) => store.dispatch(action).catch(() => {}))
-  )
+  await store.dispatch('reader/ask', signedIn)
 }

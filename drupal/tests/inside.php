@@ -27,7 +27,7 @@ $fine = [
   'Scunthorpe', 'Niger', 'Nigeria', 'Matsushita', 'retardant paint', 'swanky', 'shitake', 'Shiatsu',
   'We ride at 10.30, not at 11.', 'Bring tea.Then we talk', 'It costs $5 (or more)', 'Mr. Smith, e.g. the coach',
   'I am 5 feet tall', 'A cup of tea or 2?', 'Meet at the club.To the left', "It's on: today", 'fun, up & down',
-  'Åse and José', '東京の集まり', 'Is 3 < 4?', 'dot the i', 'node.js', 'version 1.2.3', 'Hello :)',
+  'Åse and José', '東京の集まり', 'Is 3 < 4?', 'dot the i', 'node.js', 'version 1.2.3', 'Hello :)', '0', '０',
 ];
 foreach ($fine as $words) {
   $check($text->problemIn($words) === NULL, "\"$words\" is fine, but: " . $text->problemIn($words));
@@ -99,6 +99,46 @@ $check($logged === 0, 'the log has no address');
 foreach ($database->query('SELECT seed, token FROM {opensocial_guests_space}') as $space) {
   $check($space->token !== $space->seed && preg_match('/^[0-9a-f]{64}$/', $space->token) === 1, 'invites are kept as hashes');
 }
+
+// An administrator answers a guest under a topic that everyone reads.
+$numbers = static fn (): array => $database->query("SELECT cid, comment_count, last_comment_timestamp, last_comment_uid FROM {comment_entity_statistics} WHERE entity_type = 'node' AND entity_id = 3 AND field_name = 'field_topic_comments'")->fetchAssoc();
+$say = static function ($person, array $values = []) use ($storage) {
+  \Drupal::service('account_switcher')->switchTo($person);
+  $comment = $storage->getStorage('comment')->create($values + [
+    'comment_type' => 'comment',
+    'entity_type' => 'node',
+    'entity_id' => 3,
+    'field_name' => 'field_topic_comments',
+    'field_comment_body' => ['value' => '<p>Hello</p>', 'format' => 'basic_html'],
+    'uid' => $person->id(),
+    'status' => 1,
+  ]);
+  $comment->save();
+  \Drupal::service('account_switcher')->switchBack();
+  return $comment;
+};
+$admin = $storage->getStorage('user')->load(1);
+$transaction = $database->startTransaction();
+$had = $numbers();
+$said = $say($people[1]);
+$check($numbers() === $had, 'a comment of a guest is not in the number of them');
+$answer = $say($admin, ['pid' => $said->id()]);
+$check($numbers() === $had, 'an answer to a guest is not in the number of comments, whoever wrote it');
+// With one that everyone reads, Drupal counts all of them again.
+$shared = $say($admin);
+$check((int) $numbers()['comment_count'] === (int) $had['comment_count'] + 1 && $numbers()['cid'] === $shared->id(), 'an answer to a guest is not counted later either: ' . json_encode([$had, $numbers()]));
+$answer->save();
+$check($numbers()['cid'] === $shared->id(), 'an answer to a guest is not the last comment when it changes');
+// What saves many comments has Drupal count nothing until it is done.
+$counts = \Drupal::state()->get('comment.maintain_entity_statistics');
+\Drupal::state()->set('comment.maintain_entity_statistics', FALSE);
+$database->update('comment_entity_statistics')->fields(['comment_count' => 99])->condition('entity_id', 3)->execute();
+$shared->save();
+$check((int) $numbers()['comment_count'] === 99, 'nothing is counted while Drupal is told not to');
+\Drupal::state()->set('comment.maintain_entity_statistics', $counts);
+$shared->delete();
+$check($numbers() === $had, 'the numbers are as they were when a comment is gone: ' . json_encode([$had, $numbers()]));
+$transaction->rollBack();
 
 if ($failed) {
   throw new \RuntimeException("$failed checks failed.");

@@ -84,7 +84,7 @@ They are in `opensocial_guests.settings`.
 | `text`               | 2000    | Characters in a text                                              |
 | `words`              | 20      | Words that are refused, whole. The list was written for this demo |
 
-The address is the one the site gives. It counts from the right of `X-Forwarded-For`, over as many proxies as `PROXIES` says, because a visitor can write anything further left. The image of the site has `PROXIES=1`, for Lagoon's one. If your host has another proxy in front, make it 2. If `PROXIES` is too low, all visitors share one limit. If it is too high, a visitor can choose their address.
+The address is the one the site gives. It counts from the right of `X-Forwarded-For`, over as many proxies as `PROXIES` says, because a visitor can write anything further left. The image of the site has `PROXIES=1`, for Lagoon's one. If your host has another proxy in front, make it 2. `docker-compose.yml` has 0, as its port is open with no proxy in front, and the address is then the connection's. If `PROXIES` is too low, all visitors share one limit. If it is too high, a visitor can choose their address.
 
 ### Tests
 

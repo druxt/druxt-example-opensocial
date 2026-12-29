@@ -26,7 +26,8 @@ test.beforeEach(async ({ request }, { tags }) => {
   test.skip((await request.get('/join')).ok(), 'Only guests write here: see guests.spec.mjs')
 })
 
-let errors
+// A test that is skipped has none, and is asked for them all the same.
+let errors = []
 
 test.beforeEach(async ({ page }) => {
   errors = []

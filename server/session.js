@@ -52,6 +52,21 @@ const local = (path) => `/${String(path || '').replace(/^[/\\\s]+/, '')}`
 /** Why nobody joined, for the page to say, by the status Drupal gives. */
 const REFUSED = { 404: 'ended', 409: 'full', 429: 'often' }
 
+/**
+ * Where to try again, with all that the form had. An invite that has ended would
+ * only be refused again. It goes after the `#`, as in the link it came from, and
+ * with none the page is told so: pages/join.vue.
+ */
+const retry = (why, invite, to) => {
+  const kept = why === 'ended' ? '' : invite
+  const query = new URLSearchParams({
+    refused: why,
+    ...(to === '/' ? {} : { to }),
+    ...(kept ? {} : { own: 1 }),
+  })
+  return `/join?${query}${kept && `#${encodeURIComponent(kept)}`}`
+}
+
 /** Drupal's session cookie, as this site's own. */
 const own = (cookie) => {
   const [pair, ...attributes] = cookie.split(/;\s*/)
@@ -143,11 +158,13 @@ export const createSession = (backend, ask = (...args) => fetch(...args)) => {
   /** Makes a guest of who asks. Who they were stays until Drupal has said yes. */
   const join = async (req, res) => {
     const form = await formOf(req)
+    const invite = form.get('invite') || ''
+    const to = local(form.get('to'))
     const { cookies, refused } = isOurs(req)
-      ? await start(req, '/opensocial/guests/join', { invite: form.get('invite') || '' })
+      ? await start(req, '/opensocial/guests/join', { invite })
       : { refused: 403 }
-    if (!cookies) return send(req, res, `/join?refused=${REFUSED[refused] || 'other'}`)
-    return send(req, res, local(form.get('to')), await signOut(req), cookies)
+    if (!cookies) return send(req, res, retry(REFUSED[refused] || 'other', invite, to))
+    return send(req, res, to, await signOut(req), cookies)
   }
 
   return async (req, res, next) => {
@@ -160,7 +177,7 @@ export const createSession = (backend, ask = (...args) => fetch(...args)) => {
       if (req.method === 'POST' && url.pathname === '/join') return await join(req, res)
       const id = url.searchParams.get('reader')
       // The bar's button, where there is no JavaScript to send the form.
-      if (req.method === 'GET' && id === GUEST) return send(req, res, '/join')
+      if (req.method === 'GET' && id === GUEST) return send(req, res, '/join?own=1')
       if (req.method !== 'GET' || !READERS.some((reader) => reader.id === id)) return next()
       url.searchParams.delete('reader')
       const to = local(url.pathname) + url.search

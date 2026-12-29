@@ -4,7 +4,7 @@
   <form method="post" action="/join">
     <input type="hidden" name="to" :value="to || $route.fullPath" />
     <input type="hidden" name="invite" :value="invite" />
-    <button type="submit" class="button is-primary"><slot>Join as a guest</slot></button>
+    <button type="submit" class="button is-primary" :disabled="disabled"><slot>Join as a guest</slot></button>
   </form>
 </template>
 
@@ -15,6 +15,8 @@ export default {
     to: { type: String, default: '' },
     // The invite to somebody's space. Without one they get their own.
     invite: { type: String, default: '' },
+    // Until it is known whether there is one.
+    disabled: { type: Boolean, default: false },
   },
 }
 </script>

@@ -139,8 +139,8 @@ describe('what a guest writes', () => {
     const said = await guest.create(...comment(on, 'See www.example.com'))
     assert.equal(said.status, 422)
     const mine = await guest.create(...(await topic(guest, 'Tea', 'Tea at four. It is <3 hours')))
-    // A sign that is not a tag is fine, but it goes as text.
-    assert.ok([201, 422].includes(mine.status))
+    // A sign that is not a tag is fine.
+    assert.equal(mine.status, 201, mine.text.slice(0, 300))
     const plain = await guest.create(...(await topic(guest, 'Tea', 'Tea at four.\nBring a cup.')))
     assert.equal(plain.status, 201, plain.text.slice(0, 300))
     const worse = await change(guest, plain.json.data, { title: 'www.example.com' })

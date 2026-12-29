@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
 
-// What a guest sees and does, on a site whose Drupal makes guests. The mock and
-// StackBlitz have none, so there every test here is skipped. It runs on a site
-// that is up already, against a Drupal it may write in:
+// What a guest sees and does, on a site whose Drupal makes guests. The mock has
+// none, so every test here is skipped on the site that Playwright starts on it.
+// A site that is up already has to make them, and its Drupal is written in:
 //
 //   PROXIES=1 DRUXT_BASE_URL=http://127.0.0.1:8888 npm run dev
 //   SMOKE_BASE_URL=http://localhost:3000 npm test --prefix test -- guests
@@ -62,8 +62,8 @@ test.beforeAll('the site is up', async ({ request }) => {
 })
 
 test.beforeEach(async ({ request }) => {
-  const answer = await request.get('/join')
-  test.skip(answer.status() === 404, 'The Drupal of this site makes no guests')
+  test.skip(!process.env.SMOKE_BASE_URL && !process.env.DRUXT_BASE_URL, 'The mock has no guests')
+  expect((await request.get('/join')).status(), 'The Drupal of this site makes guests').toBe(200)
 })
 
 test.describe('guests', () => {
@@ -196,6 +196,59 @@ test.describe('guests', () => {
     await page.goto('/')
     await joinButton(page).click()
     await expect(space(page)).toBeVisible()
+    await context.close()
+  })
+
+  test('an invite is never taken for none, with no JavaScript', async ({
+    baseURL,
+    browser,
+    page,
+  }) => {
+    const { invite } = await join(page)
+    const context = await browser.newContext({ baseURL, javaScriptEnabled: false })
+    const friend = await context.newPage()
+    await friend.goto(invite)
+    await expect(joinButton(friend)).toBeDisabled()
+    await content(friend).getByRole('link', { name: 'join with a space of your own' }).click()
+    await joinButton(friend).click()
+    await expect(space(friend)).toContainText('You are the only guest in your space')
+    await context.close()
+  })
+
+  test('another invite on the same page is the one that is taken', async ({ browser, page }) => {
+    const { invite } = await join(page)
+    const context = await browser.newContext()
+    const friend = await context.newPage()
+    await friend.goto(invite.replace(/#.*/, '#nobody'))
+    await expect(joinButton(friend)).toBeEnabled()
+    await friend.evaluate((hash) => (window.location.hash = hash), new URL(invite).hash)
+    await expect(friend).toHaveURL(invite)
+    await joinButton(friend).click()
+    await expect(space(friend)).toContainText('One other guest is in your space')
+    await context.close()
+  })
+
+  test('what somebody who joined since wrote is marked as the space’s', async ({
+    browser,
+    page,
+  }) => {
+    const { invite } = await join(page)
+    const context = await browser.newContext()
+    const friend = await context.newPage()
+    await friend.goto(invite)
+    await joinButton(friend).click()
+    await expect(space(friend)).toBeVisible()
+    await writeTopic(friend, 'Guests: a late one', 'Hello.')
+    await expect(heading(friend, 'Guests: a late one')).toBeVisible()
+    // The page has been open all along, and does not load again.
+    await page.evaluate(() => (window.open_since = true))
+    await page
+      .getByRole('navigation', { name: 'Main', exact: true })
+      .getByRole('link', { name: 'Topics' })
+      .click()
+    await expect(content(page)).toContainText('Guests: a late one')
+    await expect(content(page).getByText('Your space', { exact: true })).toBeVisible()
+    expect(await page.evaluate(() => window.open_since)).toBe(true)
     await context.close()
   })
 
