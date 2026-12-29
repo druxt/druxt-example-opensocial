@@ -83,8 +83,8 @@ describe('the demo’s own people', () => {
     const [chris] = members
     const pages = ['/node/add/topic', '/node/3/edit', '/user/2/edit', '/group/add']
     for (const page of pages) {
-      const { status } = await chris.ask(page)
-      assert.ok([403, 404].includes(status), `${page}: ${status}`)
+      const { status, text } = await chris.ask(page)
+      assert.ok([403, 404].includes(status), `${page}: ${status} ${text.slice(0, 4000)}`)
     }
   })
 
