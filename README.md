@@ -21,7 +21,7 @@ npm run dev
 
 Open <http://localhost:3000>. Press **Try it** in the bar for four small changes to make, which [DEMO.md](DEMO.md) has too. **Notes** shows and hides the explanations in the pages, and **Components** shows which file draws each part, and its code.
 
-| A visitor                                                    | Chris Hall                                                                | Susan Williams                                                                                  |
+| Visitor                                                      | Member                                                                    | Board member                                                                                    |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | ![A welcome banner over the public posts](docs/visitor.webp) | ![Topics from the whole community, with their pictures](docs/topics.webp) | ![A group closed to all but its members, with the topics and events in it](docs/committee.webp) |
 
@@ -54,12 +54,12 @@ Nuxt changes the page and leaves the layout alone. So these are in `layouts/defa
 
 **Reading as** in the bar signs in to Drupal as that person. The site itself hides nothing by reader.
 
-| Reader         | Topics and events | Posts | Reads                                      |
-| -------------- | ----------------- | ----- | ------------------------------------------ |
-| A visitor      | 8                 | 4     | What is public                             |
-| Chris Hall     | 21                | 15    | And what is for the community              |
-| Susan Williams | 23                | 18    | And what is for the Springfield board only |
-| Ben Flórez     | 23                | 18    | Everything, as the site's manager          |
+| Reader       | Topics and events | Posts | Reads                                      |
+| ------------ | ----------------- | ----- | ------------------------------------------ |
+| Visitor      | 8                 | 4     | What is public                             |
+| Member       | 21                | 15    | And what is for the community              |
+| Board member | 23                | 18    | And what is for the Springfield board only |
+| Site manager | 23                | 18    | Everything, in a group or not              |
 
 ## How it works
 
