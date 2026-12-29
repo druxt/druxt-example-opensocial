@@ -7,7 +7,9 @@
 export default {
   data: () => ({ hero: null }),
   async fetch() {
-    const { data } = await this.$druxt.getCollection('block_content--hero_call_to_action_block')
+    const { data } = await this.$store.dispatch('druxt/getCollection', {
+      type: 'block_content--hero_call_to_action_block',
+    })
     const [{ id, type }] = data
     this.hero = { id, type }
   },

@@ -1,4 +1,5 @@
-<!-- Open Social's page of all groups. A visitor is given none. -->
+<!-- Open Social's page of all groups. A visitor is given none. The view's rows
+     come with no pictures, so this asks for the groups themselves. -->
 <template>
   <Listing v-slot="{ items }" type="group--flexible_group">
     <PageHead title="Groups" :count="items.length" />
@@ -17,9 +18,10 @@
 </template>
 
 <script>
+import { DruxtViewsViewMixin } from 'druxt-views'
+
 export default {
-  // Druxt passes the view's own rows and pager. Its rows come with no pictures.
-  inheritAttrs: false,
+  mixins: [DruxtViewsViewMixin],
   head: () => ({ title: 'Groups' }),
 }
 </script>

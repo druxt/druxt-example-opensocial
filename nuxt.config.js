@@ -9,7 +9,6 @@ const logo = readFileSync(resolve(__dirname, 'static/druxt.svg'))
 // topic, an event, and the lists that are views. It draws each through its
 // wrapper in components/druxt/. pages/ has the paths Drupal's router leaves out.
 export default {
-  target: 'server',
   telemetry: false,
   head: {
     htmlAttrs: { lang: 'en' },
@@ -30,7 +29,6 @@ export default {
     'bulma/css/versions/bulma-no-dark-mode.min.css',
     '~/assets/css/site.css',
   ],
-  components: ['~/components'],
   // plugins/smooth.client.js moves from page to page instead.
   features: { transitions: false },
   plugins: [

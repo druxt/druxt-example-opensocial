@@ -19,6 +19,7 @@
 </template>
 
 <script>
+import { getLinkUrl } from 'druxt'
 import { DruxtEntityMixin } from 'druxt-entity'
 import { words } from '~/utils/social'
 
@@ -31,11 +32,10 @@ export default {
     rest: ({ lines }) => lines.slice(1),
     // Its other link is to sign up, which a recording has no page for.
     login: ({ entity }) =>
-      (
-        []
-          .concat(entity.attributes.field_call_to_action_link || [])
-          .find(({ uri }) => /\/user\/login$/.test(uri)) || {}
-      ).resolvable_uri,
+      []
+        .concat(entity.attributes.field_call_to_action_link || [])
+        .map(getLinkUrl)
+        .find((url) => /\/user\/login$/.test(url)),
   },
 }
 </script>

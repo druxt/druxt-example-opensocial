@@ -12,11 +12,17 @@ import { isOwn, pageOf } from '~/utils/social'
 
 export default {
   middleware: 'member',
-  async asyncData({ $druxt, error, params, store }) {
+  async asyncData({ error, params, store }) {
     const route = await store.dispatch('druxtRouter/getRoute', `/node/${params.nid}`)
     const { type, uuid } = route.props || {}
     if (!uuid) return error({ statusCode: 404, message: '' })
-    const { data: entity } = await $druxt.getResource(type, uuid)
+    // A form starts from what Drupal has now, and not from a copy Druxt kept.
+    const { data: entity, error: refused } = await store.dispatch('druxt/getResource', {
+      type,
+      id: uuid,
+      bypassCache: true,
+    })
+    if (refused) return error(refused)
     if (!isOwn(entity, store.state.reader.uuid)) return error({ statusCode: 403, message: '' })
     return { entity }
   },

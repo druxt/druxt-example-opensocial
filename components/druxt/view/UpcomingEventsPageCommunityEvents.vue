@@ -29,13 +29,13 @@
 </template>
 
 <script>
+import { DruxtViewsViewMixin } from 'druxt-views'
 import { eventDates } from '~/utils/dates'
 
 const monthOf = (event) => eventDates(event).month
 
 export default {
-  // Druxt passes the view's own rows and pager, which this does not use.
-  inheritAttrs: false,
+  mixins: [DruxtViewsViewMixin],
   head: () => ({ title: 'Events' }),
   methods: {
     monthOf,
