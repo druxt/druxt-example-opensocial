@@ -44,7 +44,6 @@
         "decoupled-drupal-mock-*",
         "druxt-entity",
         "druxt-menu",
-        "druxt-site",
         "nuxt",
         "@fontsource/*",
         "@fontsource-variable/*",
