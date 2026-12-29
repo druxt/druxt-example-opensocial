@@ -1,10 +1,13 @@
-import { describe, expect, jest, test } from '@jest/globals'
+import { afterEach, describe, expect, jest, test } from '@jest/globals'
 
 import { load } from './fixtures/source.mjs'
 
 const { createSession } = await load('server/session.js')
+const { addressOf } = await load('server/address.js')
 
-/** Drupal's login and logout. A name that is not its own password is refused. */
+afterEach(() => delete process.env.PROXIES)
+
+/** Drupal's login, logout and guests. A name that is not its own password is refused. */
 const drupal = () => {
   const live = new Map()
   let count = 0
@@ -17,7 +20,9 @@ const drupal = () => {
       if (live.get(session)?.token === searchParams.get('token')) live.delete(session)
       return new Response(null, { status: 204 })
     }
-    const { name, pass } = JSON.parse(body)
+    const { invite, name = 'Quiet Raffle', pass = name } = JSON.parse(body)
+    if (invite === 'old') return new Response('{}', { status: 404 })
+    if (invite === 'busy') return new Response('{}', { status: 429 })
     if (!name || name !== pass) return new Response('{}', { status: 400 })
     const session = `${name}-${(count += 1)}`
     live.set(session, { name, token: `bye-${session}` })
@@ -157,9 +162,11 @@ describe('the login page', () => {
     expect(jar(answer)).toContain('SESSab12=michelleclark-1')
   })
 
-  test('tells Drupal which address asks, when the host does', async () => {
+  test('tells Drupal which address asks, as the host has it and not the visitor', async () => {
+    process.env.PROXIES = '1'
     const { ask, handle } = open()
-    await login(handle, 'name=chrishall&pass=chrishall', { 'x-forwarded-for': '192.0.2.1' })
+    const passed = { 'x-forwarded-for': '198.51.100.7, 192.0.2.1' }
+    await login(handle, 'name=chrishall&pass=chrishall', passed)
     await login(handle, 'name=chrishall&pass=chrishall')
     const [first, second] = ask.mock.calls.map(([, { headers }]) => headers)
     expect(first['x-forwarded-for']).toBe('192.0.2.1')
@@ -175,6 +182,81 @@ describe('the login page', () => {
     expect(answer.headers.Location).toBe('/user/login?refused=1')
     expect(jar(answer)).toBe('')
   })
+})
+
+describe('joining as a guest', () => {
+  const ours = { 'sec-fetch-site': 'same-origin' }
+  const press = (handle, body, headers = ours) =>
+    send(handle, '/join', { body, method: 'POST', ...headers })
+
+  test('starts the session of a new account, and ends the one there was', async () => {
+    const { ask, handle, live } = open()
+    const member = await send(handle, '/?reader=chrishall')
+    const guest = await press(handle, 'invite=abc&to=/all-topics', { ...ours, cookie: jar(member) })
+    expect(guest.status).toBe(303)
+    expect(guest.headers.Location).toBe('/all-topics')
+    expect(jar(guest)).toContain('SESSab12=Quiet Raffle-')
+    expect([...live.values()].map(({ name }) => name)).toEqual(['Quiet Raffle'])
+    const [address, { body }] = ask.mock.calls[1]
+    expect(address).toBe('http://drupal.test/opensocial/guests/join?_format=json')
+    expect(JSON.parse(body)).toEqual({ invite: 'abc' })
+  })
+
+  test.each([
+    ['an old invite', 'invite=old', 'ended'],
+    ['too many guests', 'invite=busy', 'often'],
+  ])('leaves a reader as they were after %s', async (name, body, why) => {
+    const { handle, live } = open()
+    const member = await send(handle, '/?reader=chrishall')
+    const answer = await press(handle, body, { ...ours, cookie: jar(member) })
+    expect(answer.headers.Location).toBe(`/join?refused=${why}`)
+    expect(answer.cookies).toEqual([])
+    expect(live.size).toBe(1)
+  })
+
+  test.each([
+    ['of another site', { 'sec-fetch-site': 'cross-site' }],
+    ['of a site beside this one', { 'sec-fetch-site': 'same-site' }],
+    ['of another site, in an old browser', { origin: 'http://a.test', host: 'b.test' }],
+    ['that does not say', { host: 'b.test' }],
+  ])('refuses a form %s', async (name, headers) => {
+    const { ask, handle } = open()
+    const answer = await press(handle, '', headers)
+    expect(answer.headers.Location).toBe('/join?refused=other')
+    expect(ask).not.toHaveBeenCalled()
+  })
+
+  test('never sends the browser to another site', async () => {
+    const { headers } = await press(open().handle, 'to=//example.com')
+    expect(headers.Location).toBe('/example.com')
+  })
+
+  test('takes a press and not a link', async () => {
+    const { ask, handle } = open()
+    const { next } = await send(handle, '/join')
+    expect(next).toHaveBeenCalledWith()
+    const bar = await send(handle, '/?reader=guest')
+    expect(bar.headers.Location).toBe('/join')
+    expect(ask).not.toHaveBeenCalled()
+  })
+})
+
+describe('the address of a visitor', () => {
+  const asked = (passed) => ({
+    headers: { 'x-forwarded-for': passed },
+    socket: { remoteAddress: '10.0.0.1' },
+  })
+
+  test.each([
+    ['is the connection, with no proxy to believe', '192.0.2.1', undefined, '10.0.0.1'],
+    ['is what the one proxy saw', '203.0.113.9, 192.0.2.1', 1, '192.0.2.1'],
+    ['is what the first of two saw', '203.0.113.9, 192.0.2.1, 10.0.0.2', '2', '192.0.2.1'],
+    ['is the connection, when there are fewer than there should be', '192.0.2.1', 2, '10.0.0.1'],
+    ['is the connection, when the header has no address', 'unknown', 1, '10.0.0.1'],
+    ['can be of IPv6', '2001:db8::1', 1, '2001:db8::1'],
+  ])('%s', (name, passed, proxies, address) =>
+    expect(addressOf(asked(passed), proxies)).toBe(address)
+  )
 })
 
 describe('the cookies', () => {

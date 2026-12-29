@@ -1,4 +1,5 @@
-import { READERS, VISITOR } from '../reading-as/readers'
+import { GUEST, READERS, VISITOR } from '../reading-as/readers'
+import { addressOf } from './address'
 
 /** Drupal's session cookie: its name has a hash of the site's address after it. */
 const SESSION = /^S?SESS[0-9a-f]+$/
@@ -26,13 +27,30 @@ const placed = ({ headers, socket }) => {
 }
 
 /**
- * Who asks, when a host in front of this site says so. Drupal counts wrong
- * passwords by address, and without this every visitor would have the site's.
+ * Who asks. Drupal counts wrong passwords and guests by address, and without
+ * this every visitor would have the site's.
  */
-const from = ({ headers }) => {
-  const address = headers['x-forwarded-for']
+const from = (req) => {
+  const address = addressOf(req)
   return address ? { 'x-forwarded-for': address } : {}
 }
+
+/** Whether a form was sent by a page of this site, as the browser says. */
+const isOurs = ({ headers }) => {
+  const site = headers['sec-fetch-site']
+  if (site) return site === 'same-origin'
+  try {
+    return new URL(headers.origin).host === (headers['x-forwarded-host'] || headers.host)
+  } catch {
+    return false
+  }
+}
+
+/** A path of this site. One slash: an address that starts with two is another site's. */
+const local = (path) => `/${String(path || '').replace(/^[/\\\s]+/, '')}`
+
+/** Why nobody joined, for the page to say, by the status Drupal gives. */
+const REFUSED = { 404: 'ended', 409: 'full', 429: 'often' }
 
 /** Drupal's session cookie, as this site's own. */
 const own = (cookie) => {
@@ -60,6 +78,8 @@ const formOf = async (req) => {
  *
  * - `?reader=` on any page signs in as one of the demo's people, or out.
  * - The login page's form posts a name and a password to `/user/login`.
+ * - "Join as a guest" posts to `/join`, with the invite if there is one. Drupal
+ *   makes the account. Only a site with the guests' module has that button.
  *
  * @param {string} backend - Drupal's address.
  * @param {typeof fetch} [ask] - What asks Drupal.
@@ -85,33 +105,49 @@ export const createSession = (backend, ask = (...args) => fetch(...args)) => {
     return held.map(([name]) => `${name}=; Max-Age=0; Path=/; HttpOnly`)
   }
 
-  /** Starts a session, or gives nothing when Drupal refuses the name or the password. */
-  const signIn = async (req, name, pass) => {
-    const answer = await post('/user/login?_format=json', {
+  /** Asks Drupal for a session: its cookies, or the status it refused with. */
+  const start = async (req, path, body) => {
+    const answer = await post(`${path}?_format=json`, {
       headers: { 'content-type': 'application/json', ...from(req) },
-      body: JSON.stringify({ name, pass }),
+      body: JSON.stringify(body),
     }).catch(() => ({}))
-    if (!answer.ok) return null
+    if (!answer.ok) return { refused: answer.status || 503 }
     const session = answer.headers.getSetCookie().filter((cookie) => /^S?SESS/.test(cookie))
     const { logout_token: token } = await answer.json()
-    return [...session.map(own), `${LOGOUT}=${token}; Path=/; HttpOnly`]
+    return { cookies: [...session.map(own), `${LOGOUT}=${token}; Path=/; HttpOnly`] }
   }
 
-  /** Changes who is reading, then sends the browser on. */
-  const change = async (req, res, account, to) => {
-    const ended = await signOut(req)
-    const started = account ? await signIn(req, ...account) : []
-    const kept = new Set((started || []).map((cookie) => cookie.split('=')[0]))
+  /** Sends the browser on, with the cookies of who reads now. */
+  const send = (req, res, to, ended = [], started = []) => {
+    const kept = new Set(started.map((cookie) => cookie.split('=')[0]))
     // Two cookies of one name in an answer would leave it to the browser to pick.
-    const cookies = [
-      ...ended.filter((cookie) => !kept.has(cookie.split('=')[0])),
-      ...(started || []),
-    ].map((cookie) => cookie + placed(req))
+    const cookies = [...ended.filter((cookie) => !kept.has(cookie.split('=')[0])), ...started].map(
+      (cookie) => cookie + placed(req)
+    )
     if (cookies.length) res.setHeader('Set-Cookie', cookies)
     res.setHeader('Cache-Control', 'no-store')
     res.statusCode = 303
-    res.setHeader('Location', started ? to : '/user/login?refused=1')
+    res.setHeader('Location', to)
     res.end()
+  }
+
+  /** Changes who is reading. */
+  const change = async (req, res, account, to) => {
+    const ended = await signOut(req)
+    if (!account) return send(req, res, to, ended)
+    const [name, pass] = account
+    const { cookies } = await start(req, '/user/login', { name, pass })
+    return send(req, res, cookies ? to : '/user/login?refused=1', ended, cookies)
+  }
+
+  /** Makes a guest of who asks. Who they were stays until Drupal has said yes. */
+  const join = async (req, res) => {
+    const form = await formOf(req)
+    const { cookies, refused } = isOurs(req)
+      ? await start(req, '/opensocial/guests/join', { invite: form.get('invite') || '' })
+      : { refused: 403 }
+    if (!cookies) return send(req, res, `/join?refused=${REFUSED[refused] || 'other'}`)
+    return send(req, res, local(form.get('to')), await signOut(req), cookies)
   }
 
   return async (req, res, next) => {
@@ -121,11 +157,13 @@ export const createSession = (backend, ask = (...args) => fetch(...args)) => {
         const form = await formOf(req)
         return await change(req, res, [form.get('name') || '', form.get('pass') || ''], '/')
       }
+      if (req.method === 'POST' && url.pathname === '/join') return await join(req, res)
       const id = url.searchParams.get('reader')
+      // The bar's button, where there is no JavaScript to send the form.
+      if (req.method === 'GET' && id === GUEST) return send(req, res, '/join')
       if (req.method !== 'GET' || !READERS.some((reader) => reader.id === id)) return next()
       url.searchParams.delete('reader')
-      // One slash: an address that starts with two is another site's.
-      const to = url.pathname.replace(/^\/+/, '/') + url.search
+      const to = local(url.pathname) + url.search
       // Each account's password in the demo is its name.
       return await change(req, res, id === VISITOR ? null : [id, id], to)
     } catch (error) {
