@@ -35,7 +35,7 @@
     "decoupled-drupal-mock": "1.0.0-alpha.7",
     "decoupled-drupal-mock-opensocial": "1.0.0-alpha.7",
     "druxt-site": "0.16.0",
-    "nuxt": "2.18.1",
+    "nuxt": "4.7.1",
     "webpack": "4.47.0"
   },
   "overrides": {
