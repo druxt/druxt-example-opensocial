@@ -704,15 +704,17 @@ test.describe('smoke: the example tools', () => {
   })
 
   // The note was all that kept a list off the bar above it.
-  for (const [path, first] of [
-    ['/all-topics', '.card'],
-    ['/community-events', '.os-month'],
+  for (const [path, name, first] of [
+    ['/all-topics', 'Kinds of topic', (page) => content(page).getByRole('article')],
+    ['/community-events', 'Months', (page) => content(page).getByRole('heading', { level: 2 })],
   ]) {
     test(`the list on ${path} keeps its distance with the notes off`, async ({ page }) => {
       await readAs(page, 'chrishall', path)
       await press(bar(page).getByRole('button', { name: 'Notes' }), 'aria-pressed', 'false')
-      const filter = await content(page).locator('.os-bar').boundingBox()
-      const list = await content(page).locator(first).first().boundingBox()
+      const filter = await content(page)
+        .getByRole('navigation', { name, exact: true })
+        .boundingBox()
+      const list = await first(page).first().boundingBox()
       expect(list.y - (filter.y + filter.height)).toBeGreaterThanOrEqual(16)
     })
   }
