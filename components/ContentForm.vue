@@ -44,7 +44,7 @@
           <input v-bind="box" v-model="form.place" class="input" type="text" maxlength="255" />
         </FormField>
       </template>
-      <FormField v-slot="box" label="Text" name="body">
+      <FormField v-slot="box" label="Text" name="body" :problem="problems.body">
         <textarea v-bind="box" v-model="form.body" class="textarea" :rows="short ? 3 : 8" />
       </FormField>
       <FormField v-slot="box" label="Who can read it" name="visibility">

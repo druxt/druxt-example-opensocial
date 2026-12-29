@@ -73,6 +73,7 @@ export const problemsIn = (type, form) => {
     if (!form.end) problems.end = 'Say when it ends.'
     else if (form.start && form.end < form.start) problems.end = 'It ends before it starts.'
   }
+  if (!form.body.trim()) problems.body = 'Write some text.'
   return problems
 }
 
