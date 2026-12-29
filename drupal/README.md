@@ -2,13 +2,14 @@
 
 [Open Social](https://www.drupal.org/project/social) 17 on Drupal 11.5, with its demo community and the modules a [Druxt](https://druxtjs.org) site reads. The site in the rest of this repository runs on a recording, so you only need this to run the live demo.
 
-| Script                    | What it does                                                                    |
-| ------------------------- | ------------------------------------------------------------------------------- |
-| `.devtools/provision`     | Installs the demo from code. It empties the database it is given                |
-| `.devtools/demo-snapshot` | Keeps the database and the files as they are                                    |
-| `.devtools/demo-reset`    | Puts them back. What visitors wrote is gone, and everyone is signed out         |
-| `.devtools/demo-content`  | Draws over the demo's photographs, and moves its email addresses to example.com |
-| `.devtools/harden.php`    | Takes away the permissions a public demo can't give                             |
+| Script                      | What it does                                                                    |
+| --------------------------- | ------------------------------------------------------------------------------- |
+| `.devtools/provision`       | Installs the demo from code. It empties the database it is given                |
+| `.devtools/demo-snapshot`   | Keeps the database and the files as they are                                    |
+| `.devtools/demo-reset`      | Puts them back. What visitors wrote is gone, and everyone is signed out         |
+| `.devtools/event-dates.php` | Moves the demo's events on by the days since the copy, after a reset            |
+| `.devtools/demo-content`    | Draws over the demo's photographs, and moves its email addresses to example.com |
+| `.devtools/harden.php`      | Takes away the permissions a public demo can't give                             |
 
 While the first and the third run, Drupal answers 503. If one fails, it goes on doing so until a later run succeeds.
 
@@ -48,6 +49,54 @@ Everyone knows the password of every demo account. So nothing here depends on wh
 | The admin account               | A random password that nobody is told. `drush user:login` is the way in, from inside the host |
 
 `harden.php` has the permissions. The [`opensocial_demo`](html/modules/custom/opensocial_demo) module has the rest. Its settings list the types JSON:API may write and the routes that nobody may use.
+
+## Guests
+
+A visitor can join as a guest and write, with no email address and no password. The [`opensocial_guests`](html/modules/custom/opensocial_guests) module makes the account.
+
+- Each guest is in one space. Somebody who joins with an invite link is in the space of who shared it.
+- What a guest writes, and the guest, are seen from their own space alone. For everyone else they are not there: Drupal answers 404, and no list or number has them.
+- The demo's own people only read. Drupal tells them to join.
+- A guest writes topics, events and comments, as plain text with no links.
+- The daily reset takes every space away.
+
+Every entity that comes from a guest gets a mark in one table, `opensocial_guests_mark`. These read it, and none of them names a type of content:
+
+| Part                                       | What it keeps apart                                       |
+| ------------------------------------------ | --------------------------------------------------------- |
+| `Hook/Isolation.php`                       | Access to an entity or a reference to one, and every list |
+| `ParamConverter/ParamConverterManager.php` | Paths: a hidden thing is a page that isn't there          |
+| `Cache/`                                   | What Drupal keeps: each space has its own copy            |
+| `Comment/CommentStatistics.php`            | The number of comments on what everyone reads             |
+
+The administrator reads everything.
+
+### Limits
+
+They are in `opensocial_guests.settings`.
+
+| Setting              | Default | What it is                                                        |
+| -------------------- | ------- | ----------------------------------------------------------------- |
+| `guests_per_address` | 10      | Guests that one address makes in an hour. An IPv6 `/64` is one    |
+| `guests_per_space`   | 10      | Guests in one space                                               |
+| `writes`             | 20      | Times a guest creates or changes something in ten minutes         |
+| `line`               | 120     | Characters in a title or a place                                  |
+| `text`               | 2000    | Characters in a text                                              |
+| `words`              | 20      | Words that are refused, whole. The list was written for this demo |
+
+The address is the one the site gives. It counts from the right of `X-Forwarded-For`, over as many proxies as `PROXIES` says, because a visitor can write anything further left. The image of the site has `PROXIES=1`, for Lagoon's one. If your host has another proxy in front, make it 2. If `PROXIES` is too low, all visitors share one limit. If it is too high, a visitor can choose their address.
+
+### Tests
+
+They need a Drupal that runs, and they write in it. Never run them on a demo that people visit.
+
+```sh
+DRUPAL_URL=http://127.0.0.1:8888 node --test 'tests/*.test.mjs'
+vendor/bin/drush php:script tests/inside.php
+DRUPAL_URL=http://127.0.0.1:8888 tests/prove
+```
+
+The first asks Drupal as two spaces, a visitor and the demo's people, on every way in. The second tests the word filter, and that Drupal keeps no address. The third takes the access code away, and passes if the first then fails. `test/guests.spec.mjs` has the same in a browser.
 
 ## Add a module
 

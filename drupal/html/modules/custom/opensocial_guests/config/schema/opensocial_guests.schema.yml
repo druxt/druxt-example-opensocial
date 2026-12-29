@@ -1,0 +1,41 @@
+opensocial_guests.settings:
+  type: config_object
+  label: 'Open Social guests settings'
+  mapping:
+    role:
+      type: string
+      label: 'Role of a guest'
+    limits:
+      type: mapping
+      label: 'Limits'
+      mapping:
+        guests_per_address:
+          type: integer
+          label: 'Guests one address makes in an hour'
+        guests_per_space:
+          type: integer
+          label: 'Guests in a space'
+        writes:
+          type: integer
+          label: 'Writes of a guest in ten minutes'
+        line:
+          type: integer
+          label: 'Longest line'
+        text:
+          type: integer
+          label: 'Longest text'
+    writes:
+      type: sequence
+      label: 'What a guest writes'
+      sequence:
+        type: sequence
+        label: 'Fields'
+        sequence:
+          type: string
+          label: 'Field'
+    words:
+      type: sequence
+      label: 'Refused words'
+      sequence:
+        type: string
+        label: 'Word'

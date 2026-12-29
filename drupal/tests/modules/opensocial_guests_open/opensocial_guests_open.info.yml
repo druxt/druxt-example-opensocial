@@ -1,0 +1,8 @@
+name: Open Social guests, open
+type: module
+description: Takes away what keeps the spaces apart, for tests/prove to see that the tests notice.
+package: Testing
+hidden: true
+core_version_requirement: ^11.4
+dependencies:
+  - opensocial_guests:opensocial_guests

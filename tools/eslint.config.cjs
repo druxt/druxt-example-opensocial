@@ -8,7 +8,14 @@ const globals = require('globals')
 
 module.exports = [
   {
-    ignores: ['**/node_modules/', '.nuxt/', 'dist/', 'coverage/', 'reports/', 'drupal/'],
+    ignores: [
+      '**/node_modules/',
+      '.nuxt/',
+      'dist/',
+      'coverage/',
+      'reports/',
+      'drupal/{html,vendor}/',
+    ],
   },
   js.configs.recommended,
   ...vue.configs['flat/vue2-essential'],

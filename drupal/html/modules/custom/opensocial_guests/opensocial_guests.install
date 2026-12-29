@@ -1,0 +1,68 @@
+<?php
+
+/**
+ * @file
+ * Installs the tables that keep spaces apart, and the guests' pictures.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\File\FileExists;
+use Drupal\Core\File\FileSystemInterface;
+use Drupal\file\Entity\File;
+use Drupal\opensocial_guests\Guests;
+
+/**
+ * Implements hook_schema().
+ */
+function opensocial_guests_schema(): array {
+  return [
+    'opensocial_guests_space' => [
+      'description' => 'A space, which its guests alone see into.',
+      'fields' => [
+        'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+        'seed' => [
+          'description' => 'Random. The invite is made from it and the site’s own secrets.',
+          'type' => 'varchar_ascii',
+          'length' => 64,
+          'not null' => TRUE,
+        ],
+        'token' => [
+          'description' => 'The invite, hashed.',
+          'type' => 'varchar_ascii',
+          'length' => 64,
+          'not null' => TRUE,
+        ],
+      ],
+      'primary key' => ['id'],
+      'unique keys' => ['token' => ['token']],
+    ],
+    'opensocial_guests_mark' => [
+      'description' => 'The space of each entity that came from a guest.',
+      'fields' => [
+        'entity_type' => ['type' => 'varchar_ascii', 'length' => 32, 'not null' => TRUE],
+        'entity_id' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+        'space' => [
+          'description' => 'The space, or -1 for what nobody sees.',
+          'type' => 'int',
+          'not null' => TRUE,
+        ],
+      ],
+      'primary key' => ['entity_type', 'entity_id'],
+      'indexes' => ['space' => ['entity_type', 'space']],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_install().
+ */
+function opensocial_guests_install(bool $is_syncing): void {
+  $files = \Drupal::service('file_system');
+  $directory = Guests::PICTURES;
+  $files->prepareDirectory($directory, FileSystemInterface::CREATE_DIRECTORY);
+  foreach (glob(__DIR__ . '/pictures/*.png') as $picture) {
+    $uri = $files->copy($picture, $directory . '/' . basename($picture), FileExists::Replace);
+    File::create(['uri' => $uri, 'uid' => 1, 'status' => 1])->save();
+  }
+}

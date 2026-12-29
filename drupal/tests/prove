@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+#
+# Shows that isolation.test.mjs notices when nothing keeps the spaces apart: it
+# takes the access code away, runs the tests, and puts it back. They have to
+# fail. It is for a demo of your own that runs from this directory, as
+# DRUPAL_URL says, and never for one that people visit.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+MODULE=opensocial_guests_open
+COPY=html/modules/$MODULE
+
+drush() { php -d memory_limit=-1 vendor/bin/drush.php "$@"; }
+
+restore() {
+  drush pm:uninstall --yes "$MODULE" > /dev/null || true
+  rm -rf "$COPY"
+  drush cache:rebuild > /dev/null
+}
+trap restore EXIT
+
+rm -rf "$COPY"
+cp -R "tests/modules/$MODULE" "$COPY"
+drush pm:install --yes "$MODULE" > /dev/null
+
+# Each test has to run to its end, and fail by itself. A run that breaks off
+# before the tests, as with no Drupal there, says nothing about them.
+REPORT=$(node --test --test-reporter=tap tests/isolation.test.mjs || true)
+count() { printf '%s\n' "$REPORT" | sed -n "s/^# $1 //p"; }
+printf '%s\n' "$REPORT" | grep -E '^ +(not )?ok '
+
+if [ "$(count cancelled)" != 0 ] || [ "$(count pass)" = 0 ] || [ "$(count fail)" = 0 ]; then
+  echo "This proves nothing: $(count pass) passed, $(count fail) failed, $(count cancelled) broke off." >&2
+  exit 1
+fi
+echo "==> $(count fail) tests notice. The $(count pass) that pass are about a guest's own space."

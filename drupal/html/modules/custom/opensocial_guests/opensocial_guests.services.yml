@@ -1,0 +1,14 @@
+services:
+  _defaults:
+    autowire: true
+
+  Drupal\opensocial_guests\Spaces: {}
+  Drupal\opensocial_guests\Guests:
+    arguments:
+      $lock: '@lock'
+  Drupal\opensocial_guests\Text: {}
+
+  cache_context.guest_space:
+    class: Drupal\opensocial_guests\Cache\GuestSpace
+    tags:
+      - { name: cache.context }
