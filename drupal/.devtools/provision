@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+#
+# Installs the demo from code: Open Social with its demo community, what the
+# frontend reads, and the limits a public demo needs.
+#
+# It empties the database it is given. On Lagoon that is the environment's own.
+# Anywhere else DRUPAL_DB_URL names it, as mysql://user:password@host:port/name.
+set -euo pipefail
+# The web server writes to these files as another user of the same group.
+umask 002
+
+cd "$(dirname "$0")/.."
+
+SITE=html/sites/default
+FILES=$SITE/files
+PRIVATE=$FILES/private
+
+# Open Social needs more memory to install than PHP allows by default.
+drush() { php -d memory_limit=-1 vendor/bin/drush.php "$@"; }
+step() { printf '\n==> %s\n' "$*"; }
+
+export DRUSH_OPTIONS_URI="${SITE_URL:-${LAGOON_ROUTE:-http://127.0.0.1}}"
+
+mkdir -p "$PRIVATE"
+# The daily reset waits for no one, and this waits for a reset to end.
+exec 9> "$PRIVATE/.demo-lock"
+flock -w 900 9
+
+# Web requests answer 503 from here to the end. After a failure they still do:
+# half a site is worse than none, and the next run starts again.
+touch "$FILES/.provisioning"
+trap '[ $? = 0 ] || echo "Provision failed. The site answers 503 until it succeeds." >&2' EXIT
+
+# A copy of the site before this one is no use to it.
+rm -rf "$PRIVATE/.demo-reset"
+
+if [ ! -s "$PRIVATE/salt" ]; then
+  (umask 027 && openssl rand -hex 32 > "$PRIVATE/salt")
+fi
+
+# Lagoon's images name themselves here, and settings.lagoon.php has their database.
+if [ -z "${LAGOON:-}" ]; then
+  : "${DRUPAL_DB_URL:?set it to a database this may empty, as mysql://user:password@host:port/name}"
+  php -r '
+    $url = parse_url(getenv("DRUPAL_DB_URL"));
+    $database = [
+      "driver" => "mysql",
+      "host" => $url["host"],
+      "port" => $url["port"] ?? 3306,
+      "database" => ltrim($url["path"], "/"),
+      "username" => rawurldecode($url["user"] ?? ""),
+      "password" => rawurldecode($url["pass"] ?? ""),
+      "prefix" => "",
+      "init_commands" => ["isolation_level" => "SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED"],
+    ];
+    file_put_contents($argv[1], sprintf("<?php\n\n// Written by .devtools/provision, for this machine alone.\n\$databases[\"default\"][\"default\"] = %s;\n", var_export($database, TRUE)));
+  ' "$SITE/settings.local.php"
+  chmod 600 "$SITE/settings.local.php"
+  # As the image has it, with any change since `composer install`.
+  cp assets/all.settings.php "$SITE/all.settings.php"
+fi
+
+step "Installing into this database"
+drush status --fields=db-hostname,db-port,db-name
+.devtools/demo-content
+# The demo content is a choice in the profile's installer, which reads it from
+# this argument. Nobody is told the admin account's password: `drush user:login`
+# is the way in.
+drush site:install social social_module_configure_form.demo_content=1 --yes \
+  --account-name=admin --account-pass="$(openssl rand -hex 32)" --account-mail=admin@example.com \
+  --site-mail=admin@example.com --site-name="Open Social"
+
+step "Opening what the frontend reads"
+drush pm:install --yes druxt decoupled_settings
+drush role:perm:add anonymous 'access druxt resources,read decoupled settings'
+drush config:set --yes jsonapi.settings read_only 0
+
+step "Closing what a public demo can't have open"
+drush php:script .devtools/harden.php
+# Fills the members' streams, now that nothing waits for a search server.
+drush cron
+
+# Every module in this directory is the demo's own, so each is enabled.
+for info in html/modules/custom/*/*.info.yml; do
+  [ -f "$info" ] || continue
+  module=$(basename "$info" .info.yml)
+  step "Enabling $module"
+  drush pm:install --yes "$module"
+done
+
+drush cache:rebuild
+rm -f "$FILES/.provisioning"
+step "Provisioned"

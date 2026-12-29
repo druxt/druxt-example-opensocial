@@ -1,0 +1,16 @@
+opensocial_demo.settings:
+  type: config_object
+  label: 'Open Social demo settings'
+  mapping:
+    writes:
+      type: sequence
+      label: 'Resource types JSON:API writes'
+      sequence:
+        type: string
+        label: 'Resource type'
+    closed:
+      type: sequence
+      label: 'Closed routes'
+      sequence:
+        type: string
+        label: 'Route name'

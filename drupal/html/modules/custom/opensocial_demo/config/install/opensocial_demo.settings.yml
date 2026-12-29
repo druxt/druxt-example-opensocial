@@ -1,0 +1,26 @@
+# The resource types that JSON:API creates, changes and deletes, which are the
+# ones the frontend writes. It only reads every other type.
+writes:
+  - node--topic
+  - node--event
+  - comment--comment
+# Routes that nobody may use, by name. An asterisk stands for any part of a name.
+# Rebuild the routes after a change to either list.
+closed:
+  # Making an account, asking for its password and cancelling it.
+  - user.register
+  - user.pass
+  - user.pass.http
+  - user.cancel_confirm
+  - user.well-known.change_password
+  - entity.user.cancel_form
+  # Invitations, which go to any email address.
+  - ginvite.invitation.bulk*
+  - social_event_invite.invite_*
+  - social_group_invite.resend_invite
+  # Uploads.
+  - ckeditor5.upload_image
+  - file.ajax_progress
+  # Updates and cron, which are the host's to run.
+  - system.cron
+  - system.db_update

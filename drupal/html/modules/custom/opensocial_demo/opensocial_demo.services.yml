@@ -1,0 +1,19 @@
+services:
+  _defaults:
+    autowire: true
+
+  # Before Drupal's session and page cache, which both read the address.
+  opensocial_demo.public_address:
+    class: Drupal\opensocial_demo\StackMiddleware\PublicAddress
+    autowire: false
+    tags:
+      - { name: http_middleware, priority: 500 }
+
+  opensocial_demo.closed_routes:
+    class: Drupal\opensocial_demo\Routing\ClosedRoutes
+    tags:
+      - { name: event_subscriber }
+
+  Drupal\opensocial_demo\EventSubscriber\GroupContentQuery:
+    tags:
+      - { name: event_subscriber }

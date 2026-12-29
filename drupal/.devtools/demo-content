@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+#
+# Changes what of Open Social's demo can't be published, before it is installed.
+#
+# Its photographs name no author and no licence, so each is drawn over. Its email
+# addresses are at real domains, so each moves to example.com. A second run
+# changes nothing more.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+SOCIAL=html/profiles/contrib/social
+DEMO=$SOCIAL/modules/custom/social_demo/content
+
+php -d memory_limit=1G .devtools/pictures.php "$DEMO"/files/* \
+  "$SOCIAL/modules/social_features/social_core/images/homepage-block.jpg"
+sed -i -E 's/^( *mail: *)(drupal_social\+)?([^@[:space:]]+)@[^[:space:]]+/\1\3@example.com/' "$DEMO"/entity/*
+
+if grep -hE '^ *mail: ' "$DEMO"/entity/* | grep -v '@example\.com$'; then
+  echo "An email address was not changed." >&2
+  exit 1
+fi
+if ! grep -qE '^ *mail: .+@example\.com$' "$DEMO"/entity/*; then
+  echo "No email address was found." >&2
+  exit 1
+fi

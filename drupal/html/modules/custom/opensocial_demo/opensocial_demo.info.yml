@@ -1,0 +1,8 @@
+name: Open Social demo
+type: module
+description: What Drupal's own permissions can't close on the live demo.
+package: Druxt
+core_version_requirement: ^11
+dependencies:
+  - drupal:jsonapi
+  - drupal:user

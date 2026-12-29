@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+#
+# Keeps the demo as it is right after .devtools/provision, for
+# .devtools/demo-reset to put back. The copy is with the private files, which
+# nothing serves and which Lagoon keeps on the volume its containers share.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+FILES=$PWD/html/sites/default/files
+DIR=$FILES/private/.demo-reset
+
+drush() { php -d memory_limit=-1 vendor/bin/drush.php "$@"; }
+
+if [ -e "$FILES/.provisioning" ]; then
+  echo "The site is not whole, so there is nothing to keep." >&2
+  exit 1
+fi
+
+# The new copy is made beside the old one, so there is a whole one at all times.
+umask 027
+rm -rf "$DIR.new"
+mkdir -p "$DIR.new"
+# A database that is not the server's own can't list its tablespaces.
+drush sql:dump --structure-tables-list='cache,cache_*,cachetags,flood,sessions,watchdog' \
+  --extra-dump=--no-tablespaces --result-file="$DIR.new/database.sql" > /dev/null
+# Drupal makes the first four again when they are asked for.
+tar -C "$FILES" -czf "$DIR.new/files.tgz" --exclude=./css --exclude=./js --exclude=./php --exclude=./styles \
+  --exclude=./private/.demo-lock --exclude='./private/.demo-reset*' --exclude=./private/salt .
+[ -s "$DIR.new/database.sql" ]
+date -u +%Y-%m-%dT%H:%M:%SZ > "$DIR.new/taken"
+rm -rf "$DIR"
+mv "$DIR.new" "$DIR"
+echo "==> Kept the demo of $(cat "$DIR/taken"), $(du -sh "$DIR" | cut -f1)"
