@@ -27,7 +27,11 @@ Changes to this example are recorded here. The format is
 - The bar that the Druxt examples share, from `@druxt/example-tools`.
 - A Drupal for the live site, in `drupal/`: Open Social with its demo community,
   installed from code and put back to fresh content once a day. It is
-  GPL-2.0-or-later.
+  GPL-2.0-or-later. The reset moves the demo's events on, so some are always
+  coming up.
+- Guests on the live site: a visitor joins with one press, writes topics, events
+  and comments, and invites others with a link. Only the people in a space see
+  what is in it.
 - Files for hosting the site and its Drupal on Lagoon.
 
 ### Fixed

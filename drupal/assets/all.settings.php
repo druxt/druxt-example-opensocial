@@ -33,6 +33,14 @@ unset($salt, $value);
 // through the frontend, so it names this one in every link it makes.
 $settings['opensocial_demo_url'] = getenv('SITE_URL') ?: getenv('LAGOON_ROUTE') ?: '';
 
+// Only the site asks Drupal, and it names the visitor's address when they sign
+// in or join. server/address.js works out which that is. Drupal counts by it.
+// The web server in front of PHP may have read it already. Then the request comes
+// from a public address, which is the visitor's, and the header is not read again.
+$settings['reverse_proxy'] = TRUE;
+$settings['reverse_proxy_addresses'] = \Symfony\Component\HttpFoundation\IpUtils::PRIVATE_RANGES;
+$settings['reverse_proxy_trusted_headers'] = 2;
+
 // What Drupal asks of MySQL and MariaDB.
 foreach ($databases['default'] ?? [] as $target => $database) {
   $databases['default'][$target]['init_commands']['isolation_level'] = 'SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED';

@@ -22,7 +22,7 @@
             <p class="os-body">{{ text }}</p>
           </div>
         </div>
-        <form v-if="reader.uuid" class="os-write" @submit.prevent="send">
+        <form v-if="writes" class="os-write" @submit.prevent="send">
           <Face v-if="!inline" v-bind="reader.person" :size="44" />
           <label>
             <span class="label" :class="{ 'is-sr-only': inline }">Your comment</span>
@@ -31,19 +31,26 @@
               class="textarea"
               :rows="inline ? 1 : 2"
               :placeholder="inline ? 'Write a comment' : null"
+              :aria-invalid="problem ? 'true' : null"
               @keydown.enter.exact="enter"
             />
+            <span v-if="problem" class="help is-danger">{{ problem }}</span>
+            <span v-else-if="reader.space" class="help"
+              >Only people with your invite link see this.</span
+            >
           </label>
           <button type="submit" class="button is-primary">Send</button>
         </form>
-        <p v-else><NuxtLink to="/user/login">Log in</NuxtLink> to comment.</p>
+        <JoinGuest v-else-if="joins">Join as a guest to comment</JoinGuest>
+        <p v-else-if="!reader.uuid"><NuxtLink to="/user/login">Log in</NuxtLink> to comment.</p>
+        <p v-else>Drupal did not say whether you can comment. Load the page again.</p>
       </div>
     </div>
   </section>
 </template>
 
 <script>
-import { mapState } from 'vuex'
+import { mapGetters, mapState } from 'vuex'
 import { settled } from '~/plugins/smooth.client'
 import { commentsOf } from '~/utils/queries'
 import { inThreads } from '~/utils/social'
@@ -62,6 +69,9 @@ export default {
   },
   computed: {
     ...mapState(['reader']),
+    ...mapGetters('reader', ['joins', 'writes']),
+    // Why Drupal refused the words that are back in the box.
+    problem: ({ $store, entity }) => $store.state.comments.problems[entity.id] || '',
     // The words are in the store, so they are there on the next page too.
     draft: {
       get() {

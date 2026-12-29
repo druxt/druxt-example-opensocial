@@ -18,6 +18,7 @@ fulfill
 ginvite
 goalgorilla
 gpgsign
+jannamiesner
 knip
 koalaman
 Ksection
@@ -46,3 +47,4 @@ volar
 watchpack
 webp
 zaporylie
+zebrafish

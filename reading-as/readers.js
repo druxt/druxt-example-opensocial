@@ -5,6 +5,9 @@
  */
 export const VISITOR = 'visitor'
 
+/** Someone who joined, on a site whose Drupal makes guests. They are not one of these. */
+export const GUEST = 'guest'
+
 export const READERS = [
   { id: VISITOR, role: 'Visitor', name: 'Not signed in' },
   { id: 'chrishall', role: 'Member', name: 'Chris Hall' },

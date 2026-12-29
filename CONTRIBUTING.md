@@ -134,6 +134,38 @@ mock, as there is no Drupal while an image is built. The mock is a recording of
 the same Open Social, at the version `drupal/composer.json` names. Change both
 together.
 
+### Guests
+
+On the live site a visitor can join as a guest and write. The mock makes no
+guests, so `npm run dev` shows nothing of it, and `test/guests.spec.mjs` is
+skipped there. With `SMOKE_BASE_URL` it fails on a site that makes no guests. To work on it, run [the Drupal in drupal/](drupal/README.md) with
+the site in front of it:
+
+```sh
+PROXIES=1 DRUXT_BASE_URL=http://127.0.0.1:8888 npm run dev
+SMOKE_BASE_URL=http://localhost:3000 npm test --prefix test -- guests
+```
+
+The other tests in `test/` that write do so as the demo's people, who can't write
+there, so those are skipped in turn.
+
+After the first deploy, check that Lagoon has one proxy, and that a visitor can't
+choose their address:
+
+- Join from two networks. The `flood` table has two addresses, and neither is a
+  private one.
+- Join again from one of them, with an address of your own making in the request:
+
+  ```sh
+  curl --include --header 'X-Forwarded-For: 198.51.100.200' \
+    --header 'Sec-Fetch-Site: same-origin' --data 'to=/' https://example.com/join
+  ```
+
+  The table has the address it had for that network, and not the one you made up.
+
+Then see that nothing reaches the site without that proxy: the only routes to it
+are the ones Lagoon lists.
+
 ## Dependency advisories
 
 `npm run lint:audit` audits what a visitor installs. Nuxt 2 is at the end of

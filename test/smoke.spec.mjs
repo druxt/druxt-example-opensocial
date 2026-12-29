@@ -18,7 +18,16 @@ const GUIDE = JSON.parse(readFileSync(new URL('../guide.json', import.meta.url),
 // One width for every run: the menu is a row at this width.
 test.use({ viewport: { width: 1440, height: 900 } })
 
-let errors
+/** On a test that writes as one of the demo's people. Where Drupal has guests, only they write. */
+const WRITES = { tag: '@writes' }
+
+test.beforeEach(async ({ request }, { tags }) => {
+  if (!tags.includes(WRITES.tag)) return
+  test.skip((await request.get('/join')).ok(), 'Only guests write here: see guests.spec.mjs')
+})
+
+// A test that is skipped has none, and is asked for them all the same.
+let errors = []
 
 test.beforeEach(async ({ page }) => {
   errors = []
@@ -257,14 +266,14 @@ test.describe('smoke: who is reading', () => {
 })
 
 test.describe('smoke: what a member writes', () => {
-  test('a visitor is asked to log in first', async ({ page }) => {
+  test('a visitor is asked to log in first', WRITES, async ({ page }) => {
     await page.goto('/node/add/topic')
     await expect(page).toHaveURL(/\/user\/login$/)
     await page.goto('/node/3')
     await expect(page.getByRole('textbox', { name: 'Your comment' })).toHaveCount(0)
   })
 
-  test('a topic, and the comments on it', async ({ page }) => {
+  test('a topic, and the comments on it', WRITES, async ({ page }) => {
     await readAs(page, 'chrishall')
     // The form's own address, which the menu's link leads to without JavaScript.
     await page.goto('/node/add/topic')
@@ -323,7 +332,7 @@ test.describe('smoke: what a member writes', () => {
     await expect(content(page).getByText('Smoke: a writing club')).toHaveCount(0)
   })
 
-  test('an event', async ({ page }) => {
+  test('an event', WRITES, async ({ page }) => {
     await readAs(page, 'susanwilliams')
     await menu(page).getByRole('link', { name: 'Plan an event' }).click()
     await page.getByLabel('Title').fill('Smoke: a bake sale')
@@ -374,7 +383,7 @@ test.describe('smoke: what stays', () => {
     await expect(stays(page, TOPIC).getByText('I think we should do some event')).toBeVisible()
   }
 
-  test('a topic kept open, with what was typed in it', async ({ page }) => {
+  test('a topic kept open, with what was typed in it', WRITES, async ({ page }) => {
     await keep(page)
     const box = stays(page, TOPIC).getByRole('textbox', { name: 'Your comment' })
     await box.fill('Smoke: half a comment')
@@ -399,7 +408,7 @@ test.describe('smoke: what stays', () => {
     await expect(stays(page, TOPIC)).toHaveCount(0)
   })
 
-  test('a comment that is sent, and taken back', async ({ page }) => {
+  test('a comment that is sent, and taken back', WRITES, async ({ page }) => {
     await keep(page)
     const box = stays(page, TOPIC).getByRole('textbox', { name: 'Your comment' })
     await box.fill('Smoke: sent too soon')
@@ -414,7 +423,7 @@ test.describe('smoke: what stays', () => {
     await expect(heading(page, '5 comments', 2)).toBeVisible()
   })
 
-  test('a comment Drupal refuses, on a page the reader has left', async ({ page }) => {
+  test('a comment Drupal refuses, on a page the reader has left', WRITES, async ({ page }) => {
     await keep(page)
     const refuse = async (route) => {
       if (route.request().method() !== 'POST') return route.continue()
@@ -442,7 +451,7 @@ test.describe('smoke: what stays', () => {
     await expect(said(page)).toContainText('Comment deleted')
   })
 
-  test('a topic that is being written', async ({ page }) => {
+  test('a topic that is being written', WRITES, async ({ page }) => {
     await readAs(page, 'chrishall', '/all-topics')
     await until(async () => {
       if (!(await page.getByLabel('Title').isVisible()))
@@ -496,7 +505,7 @@ test.describe('smoke: what stays', () => {
     await expect(find).toContainText('Chris can read nothing called “financial”.')
   })
 
-  test('nothing, for another reader', async ({ page }) => {
+  test('nothing, for another reader', WRITES, async ({ page }) => {
     await readAs(page, 'susanwilliams', '/community-events')
     const name = COMMITTEE.event.title
     await until(async () => {
@@ -559,7 +568,7 @@ test.describe('smoke: what stays', () => {
     await expect(stays(page, TOPIC)).toBeVisible()
   })
 
-  test('on a phone, one at a time, with both behind the button', async ({ page }) => {
+  test('on a phone, one at a time, with both behind the button', WRITES, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await keep(page)
     await stays(page, TOPIC).getByRole('button', { name: TOPIC }).click()
@@ -607,7 +616,11 @@ test.describe('smoke: the pages', () => {
     await page.reload()
     await expect(over(page)).toHaveCount(0)
     await expect(heading(page, 'Dialog about the next event')).toBeVisible()
-    await expect(content(page).getByText('28 December 2026').first()).toBeVisible()
+    await expect(
+      content(page)
+        .getByText(/^\d+ December 20\d\d$/)
+        .first()
+    ).toBeVisible()
     await expect(heading(page, '5 comments', 2)).toBeVisible()
     const said = content(page).getByText('I think we should do some event')
     const reply = content(page).getByText('I think you are right on this one')
@@ -653,7 +666,7 @@ test.describe('smoke: the pages', () => {
       await page.goto(path)
       await expect(content(page).getByRole('heading').first()).toBeVisible()
       await expect(
-        page.getByRole('button', { name: /like|join|enrol|leave|post|follow/i })
+        page.getByRole('button', { name: /like|join(?! as a guest)|enrol|leave|post|follow/i })
       ).toHaveCount(0)
     }
   })

@@ -2,7 +2,7 @@ import { describe, expect, test } from '@jest/globals'
 
 import { load } from './fixtures/source.mjs'
 
-const { commentOf, draftOf, formOf, html, problemsIn, reasonOf, resourceOf } =
+const { commentOf, draftOf, formOf, html, problemsFrom, problemsIn, reasonOf, resourceOf } =
   await load('utils/writing.js')
 
 describe('why a write failed', () => {
@@ -15,6 +15,24 @@ describe('why a write failed', () => {
     [{ errors: [{}] }, 'Drupal did not allow this. Your session may have ended.'],
     [undefined, 'That did not reach Drupal. Try again.'],
   ])('%j', (answer, reason) => expect(reasonOf(answer)).toBe(reason))
+})
+
+test('what Drupal refuses is at the box it is about', () => {
+  const error = (pointer, detail) => ({ detail, source: pointer && { pointer } })
+  const errors = [
+    error('/data/attributes/title', 'title: Leave out links.'),
+    error('/data/attributes/title', 'title: Another.'),
+    error('/data/attributes/body/value', 'body.0.value: Choose other words.'),
+    error('/data/relationships/field_topic_type', 'Pick one.'),
+    error('/data/attributes/status', 'No.'),
+    error(undefined, 'Wait.'),
+  ]
+  expect(problemsFrom({ errors })).toEqual({
+    title: 'Leave out links.',
+    body: 'Choose other words.',
+    kind: 'Pick one.',
+  })
+  expect(problemsFrom()).toEqual({})
 })
 
 describe('a body', () => {

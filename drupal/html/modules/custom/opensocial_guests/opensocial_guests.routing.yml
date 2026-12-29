@@ -1,0 +1,19 @@
+# Whether there are guests here, and for a guest their invite.
+opensocial_guests.status:
+  path: /opensocial/guests
+  defaults:
+    _controller: '\Drupal\opensocial_guests\Controller\Guests::status'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+
+# Makes a guest, and answers as `/user/login?_format=json` does.
+opensocial_guests.join:
+  path: /opensocial/guests/join
+  defaults:
+    _controller: '\Drupal\opensocial_guests\Controller\Guests::join'
+  methods: [POST]
+  requirements:
+    _content_type_format: json
+    _format: json
+    _user_is_logged_in: 'FALSE'

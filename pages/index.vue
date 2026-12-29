@@ -15,7 +15,9 @@
         <FilterBar name="show" label="What to show" every="Everything" :options="tabs" />
         <div class="os-stack">
           <ReaderNote :content="content" :posts="posts" />
-          <Composer v-if="reader.uuid" />
+          <GuestSpace v-if="reader.space" />
+          <Composer v-if="writes" />
+          <JoinToWrite v-else-if="joins" />
           <Stream :items="stream" />
           <p v-if="!stream.length" class="card card-content">Nothing here yet.</p>
         </div>
@@ -39,7 +41,7 @@
 </template>
 
 <script>
-import { mapState } from 'vuex'
+import { mapGetters, mapState } from 'vuex'
 import { groupIds } from '~/utils/social'
 
 export default {
@@ -61,6 +63,7 @@ export default {
   head: () => ({ title: 'Home' }),
   computed: {
     ...mapState(['reader']),
+    ...mapGetters('reader', ['joins', 'writes']),
     stream: ({ $route, content, groups, posts }) => {
       const { show } = $route.query
       return [...content, ...posts]

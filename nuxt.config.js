@@ -35,6 +35,7 @@ export default {
     '~/plugins/links.js',
     '~/plugins/lists.js',
     '~/plugins/reader.server.js',
+    '~/plugins/reader.client.js',
     '~/plugins/drupal.client.js',
     '~/plugins/writing.js',
     '~/plugins/smooth.client.js',
@@ -72,6 +73,8 @@ export default {
     // proxies Drupal's files the same way.
     proxy: { api: true },
   },
-  // Where Drupal gives the token that goes with a write.
-  proxy: { '/session/token': backend },
+  // Where Drupal gives the token that goes with a write, and says who is in a
+  // guest's space. The brackets match that one address and none under it: the
+  // rest that the guests' module has is for this server.
+  proxy: { '/session/token': backend, '/opensocial/guest[s]': backend },
 }

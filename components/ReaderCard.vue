@@ -6,7 +6,9 @@
       <h2 class="title is-4 mt-3 mb-2">{{ reader.person.name }}</h2>
       <p v-if="role" class="os-meta mb-2">{{ role }}</p>
       <p class="os-meta">{{ reader.intro }}</p>
-      <p class="os-meta mt-3"><a href="/?reader=visitor">Log out</a></p>
+      <p class="os-meta mt-3">
+        <a href="/?reader=visitor">{{ reader.space ? 'Leave' : 'Log out' }}</a>
+      </p>
     </div>
   </section>
 </template>
@@ -18,7 +20,8 @@ import { READERS } from '~/reading-as/readers'
 export default {
   computed: {
     ...mapState(['reader']),
-    role: ({ reader }) => (READERS.find(({ id }) => id === reader.account) || {}).role,
+    role: ({ reader }) =>
+      reader.space ? 'Guest' : (READERS.find(({ id }) => id === reader.account) || {}).role,
   },
 }
 </script>

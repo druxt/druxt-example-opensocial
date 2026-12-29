@@ -15,4 +15,6 @@ WORKDIR /app
 COPY --from=build --chown=10000:0 /app /app
 ENV HOST=0.0.0.0 PORT=3000 NODE_ENV=production DRUXT_BASE_URL=http://nginx:8080
 EXPOSE 3000
+# Lagoon has one proxy in front of the site: server/address.js.
+ENV PROXIES=1
 CMD ["node", "scripts/dev.mjs", "start"]

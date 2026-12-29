@@ -24,6 +24,31 @@ export const reasonOf = (answer) => {
     : 'That did not reach Drupal. Try again.'
 }
 
+/** The box of a form that each of Drupal's fields is in. */
+const BOXES = {
+  title: 'title',
+  body: 'body',
+  field_event_date: 'start',
+  field_event_date_end: 'end',
+  field_event_location: 'place',
+  field_topic_type: 'kind',
+}
+
+/**
+ * What Drupal says is wrong with each box, by its name. JSON:API's `pointer`
+ * says which field an error is about: `/data/attributes/body/value`.
+ */
+export const problemsFrom = (answer) =>
+  Object.fromEntries(
+    ((answer || {}).errors || [])
+      .map((error) => [
+        BOXES[((error.source || {}).pointer || '').split('/')[3]],
+        reasonOf({ errors: [error] }),
+      ])
+      .filter(([box]) => box)
+      .reverse()
+  )
+
 /** HTML that a plain box can hold and give back as it was: paragraphs, and nothing else. */
 const isPlain = (value) => !/<(?!\/?p>|br ?\/?>)[^>]+>/i.test(value || '')
 

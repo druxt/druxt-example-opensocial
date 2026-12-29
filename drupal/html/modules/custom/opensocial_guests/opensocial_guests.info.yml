@@ -1,0 +1,10 @@
+name: 'Open Social guests'
+type: module
+description: 'Lets a visitor of the demo write as a guest, seen only by the people they invite.'
+package: 'Open Social demo'
+core_version_requirement: ^11.3
+dependencies:
+  - drupal:comment
+  - drupal:user
+  - opensocial_demo:opensocial_demo
+  - profile:profile

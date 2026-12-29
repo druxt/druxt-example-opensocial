@@ -3,12 +3,14 @@
   <section class="card">
     <div class="card-content">
       <h2 class="os-h">{{ groups.length === 1 ? 'Your group' : 'Your groups' }}</h2>
-      <div class="os-list">
+      <p v-if="!groups.length" class="os-meta">None yet.</p>
+      <div v-else class="os-list">
         <NuxtLink v-for="group in groups" :key="group.to" class="os-row" :to="group.to">
           <Face v-bind="group" square :size="48" />
           <span>
-            <span class="os-name">{{ group.name }}</span
-            ><br /><span class="os-meta">{{ group.members }} members</span>
+            <span class="os-name">{{ group.name }}</span><br /><span class="os-meta"
+              >{{ group.members }} members</span
+            >
           </span>
         </NuxtLink>
       </div>

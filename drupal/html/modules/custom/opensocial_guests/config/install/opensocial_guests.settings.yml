@@ -1,0 +1,49 @@
+# The role a guest has beside "authenticated".
+role: verified
+limits:
+  # How many guests one address makes in an hour.
+  guests_per_address: 10
+  # How many guests share a space.
+  guests_per_space: 10
+  # How many times a guest creates or changes something in ten minutes.
+  writes: 20
+  # The longest a line and a text may be, in characters.
+  line: 120
+  text: 2000
+# What a guest writes, by the name JSON:API has for it, and the fields they fill
+# in. A guest creates nothing else, and changes no other field.
+writes:
+  node--topic: [title, body, field_content_visibility, field_topic_type]
+  node--event:
+    - title
+    - body
+    - field_content_visibility
+    - field_event_date
+    - field_event_date_end
+    - field_event_location
+  comment--comment: [entity_id, entity_type, field_name, pid, field_comment_body]
+# Words that are refused, whole and in small letters. Each is found with an
+# ending, in capitals, spelled out, or with a sign for a letter. The list was
+# written for this demo.
+# cspell:disable
+words:
+  - arsehole
+  - asshole
+  - bitch
+  - bollocks
+  - bullshit
+  - cunt
+  - dickhead
+  - faggot
+  - fuck
+  - kike
+  - motherfucker
+  - nigga
+  - nigger
+  - retard
+  - shit
+  - slut
+  - tranny
+  - twat
+  - wank
+  - whore

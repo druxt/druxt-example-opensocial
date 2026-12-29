@@ -9,16 +9,16 @@
     <Said :comments="comments" />
     <template v-if="field">
       <div class="os-foot">
-      <button
-        v-if="count || $store.state.reader.uuid"
-        type="button"
-        class="os-more"
-        :aria-expanded="String(open)"
-        @click="open = !open"
-      >
-        {{ count ? `${count} ${count === 1 ? 'comment' : 'comments'}` : 'Comment' }}
-      </button>
-      <KeepButton :entity="entity" />
+        <button
+          v-if="count || $store.getters['reader/writes']"
+          type="button"
+          class="os-more"
+          :aria-expanded="String(open)"
+          @click="open = !open"
+        >
+          {{ count ? `${count} ${count === 1 ? 'comment' : 'comments'}` : 'Comment' }}
+        </button>
+        <KeepButton :entity="entity" />
       </div>
       <Comments v-if="open" :entity="entity" :field="field" inline @count="said = $event" />
     </template>

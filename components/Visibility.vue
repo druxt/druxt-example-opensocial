@@ -7,7 +7,7 @@
 </template>
 
 <script>
-import { visibilityOf } from '~/utils/social'
+import { isOwn, visibilityOf } from '~/utils/social'
 
 // Drupal keeps `public`, `community` or `group`. These are the words for each.
 const WORDS = {
@@ -26,6 +26,12 @@ const WORDS = {
     long: 'Only the group’s members can read',
     icon: 'M4 7.2h8v6H4zM5.5 7.2V5a2.5 2.5 0 0 1 5 0v2.2',
   },
+  // Not Drupal's own word: what a guest writes is seen in their space alone.
+  space: {
+    short: 'Your space',
+    long: 'Only people with the invite link can read',
+    icon: 'M4 7.2h8v6H4zM5.5 7.2V5a2.5 2.5 0 0 1 5 0v2.2',
+  },
 }
 
 export default {
@@ -35,7 +41,10 @@ export default {
     what: { type: String, default: '' },
   },
   computed: {
-    who: ({ of }) => visibilityOf(of),
+    who: ({ $store, of }) => {
+      const { people = [] } = $store.state.reader.space || {}
+      return people.some((uuid) => isOwn(of, uuid)) ? 'space' : visibilityOf(of)
+    },
     words: ({ who }) => WORDS[who] || WORDS.group,
   },
 }

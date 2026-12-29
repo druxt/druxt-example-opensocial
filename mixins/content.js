@@ -7,7 +7,8 @@ import { authorOf, excerpt, isOwn, pageOf } from '~/utils/social'
 export default {
   computed: {
     author: ({ entity }) => authorOf(entity) || { name: 'A member' },
-    own: ({ $store, entity }) => isOwn(entity, $store.state.reader.uuid),
+    own: ({ $store, entity }) =>
+      $store.getters['reader/writes'] && isOwn(entity, $store.state.reader.uuid),
     summary: ({ entity }) => excerpt(entity.attributes.body),
     title: ({ entity }) => entity.attributes.title,
     to: ({ entity }) => pageOf(entity),
