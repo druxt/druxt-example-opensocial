@@ -3,7 +3,14 @@ FROM uselagoon/php-8.4-cli-drupal:26.12.3
 # Only what the install reads, so a change to the demo's own code reuses it.
 COPY drupal/composer.json drupal/composer.lock /app/
 COPY drupal/assets /app/assets
-RUN COMPOSER_MEMORY_LIMIT=-1 composer install --no-dev --no-interaction --no-progress
+# Open Social is patched from two other servers as it installs, and one failed
+# download ends the install. What a failed one leaves is only half patched.
+RUN for try in 1 2 3; do \
+    COMPOSER_MEMORY_LIMIT=-1 composer install --no-dev --no-interaction --no-progress && exit 0; \
+    rm -rf vendor html; \
+    sleep 15; \
+  done; \
+  exit 1
 COPY drupal/ /app/
 COPY .lagoon.env.production /app/
 RUN .devtools/demo-content && mkdir -p -m 775 html/sites/default/files
