@@ -24,8 +24,9 @@ umask 027
 rm -rf "$DIR.new"
 mkdir -p "$DIR.new"
 # A database that is not the server's own can't list its tablespaces.
+# The other option is the image's own setting, which naming one here replaces.
 drush sql:dump --structure-tables-list='cache,cache_*,cachetags,flood,sessions,watchdog' \
-  --extra-dump=--no-tablespaces --result-file="$DIR.new/database.sql" > /dev/null
+  --extra-dump='--disable-ssl --no-tablespaces' --result-file="$DIR.new/database.sql" > /dev/null
 # Drupal makes the first four again when they are asked for.
 tar -C "$FILES" -czf "$DIR.new/files.tgz" --exclude=./css --exclude=./js --exclude=./php --exclude=./styles \
   --exclude=./private/.demo-lock --exclude='./private/.demo-reset*' --exclude=./private/salt .
