@@ -1,0 +1,26 @@
+{
+  "name": "opensocial",
+  "title": "Open Social",
+  "description": "Open Social's demo community on Nuxt 2: groups, topics, events and members, where Drupal decides what each member reads and writes.",
+  "poster": "docs/poster.webp",
+  "posterWide": "docs/poster-wide.webp",
+  "druxt": "1.0.x",
+  "renderer": "nuxt",
+  "rendererVersion": "2",
+  "ui": "bulma",
+  "preset": "opensocial",
+  "drupal": false,
+  "features": ["router", "entity", "menu", "views"],
+  "drupalOnly": [],
+  "license": "MIT",
+  "links": {
+    "repository": "https://github.com/druxt/druxt-example-opensocial",
+    "stackblitz": "https://stackblitz.com/github/druxt/druxt-example-opensocial/tree/1.0.x"
+  },
+  "stackblitz": {
+    "repo": "druxt/druxt-example-opensocial",
+    "branch": "1.0.x",
+    "file": "components/druxt/entity/node/topic/Teaser.vue",
+    "view": "both"
+  }
+}

@@ -21,8 +21,9 @@ pid=$!
 trap 'kill -- "-$pid" 2> /dev/null || true' EXIT
 
 # The tags are part of the match: the page also carries Drupal's data as
-# JSON, which has the words but not the markup a wrapper renders.
-rendered='>[[:space:]]*Dialog about the next event[[:space:]]*</a>'
+# JSON, which has the words but not the markup a wrapper renders. The topic is
+# one that Drupal shows to a visitor, since nobody is signed in here.
+rendered='>[[:space:]]*Open Social is still evolving[[:space:]]*</a>'
 deadline=$((SECONDS + timeout))
 while ((SECONDS < deadline)); do
   # A transfer that breaks off fails, even after the title has arrived.

@@ -309,3 +309,64 @@ test:unit:
       - coverage/
     expire_in: 1 week
   coverage: '/All files\s*\|\s*([\d.]+)/'
+
+# The install every visitor gets, then the site built against the mock. A
+# build that passes says the files compile. It does not say a page has
+# anything on it: test:smoke does.
+# Independent of the lint stage, as a red linter should not hide it.
+test:build:
+  extends: .node
+  stage: test
+  needs: []
+  cache:
+    key:
+      files:
+        - package-lock.json
+      prefix: site
+    paths:
+      - .npm/
+  script:
+    - section_start "install" "Installing the site as a visitor does"
+    - npm ci --cache .npm --prefer-offline
+    - section_end "install"
+    - section_start "build" "Building the site against the mock"
+    - npm run build
+    - section_end "build"
+
+# The site in a browser. An entity with no wrapper is not an error,
+# only an empty element, so the spec looks for what the wrappers render: by
+# heading, link name and visible text, never by a class or a framework global.
+# Playwright starts the site on the mock itself. The image is Playwright's
+# own, at the version test/package.json pins, so the browser is already there.
+test:smoke:
+  extends: .node
+  image: mcr.microsoft.com/playwright:v1.63.0-noble
+  stage: test
+  needs: []
+  cache:
+    key:
+      files:
+        - package-lock.json
+        - test/package-lock.json
+      prefix: smoke
+    paths:
+      - .npm/
+  script:
+    - section_start "install" "Installing the site and the smoke spec"
+    - npm ci --cache .npm --prefer-offline
+    - npm ci --prefix test --cache .npm --prefer-offline
+    - section_end "install"
+    - section_start "smoke" "Checking the site in a browser"
+    - npm run test:smoke
+    - section_end "smoke"
+    # Only the built site can show one reader's page kept for the next.
+    - section_start "built" "Checking the built site in a browser"
+    - npm run test:smoke:built
+    - section_end "built"
+  artifacts:
+    when: always
+    reports:
+      junit: reports/smoke*.xml
+    paths:
+      - reports/smoke/
+    expire_in: 1 week

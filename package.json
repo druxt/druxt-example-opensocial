@@ -39,6 +39,9 @@
     "webpack": "4.47.0"
   },
   "overrides": {
+    "@nuxt/webpack": {
+      "watchpack": "2.6.4"
+    },
     "http-proxy-middleware": "2.0.12"
   },
   "engines": {

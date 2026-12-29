@@ -7,7 +7,8 @@ name: CI
 #
 # The site's own install is the root package, which StackBlitz installs for
 # every visitor. The lint and test tools are a package of their own, in tools/,
-# and that is the one these jobs install.
+# and that is the one these jobs install. Only the build, smoke and
+# devcontainer jobs install the site.
 #
 # Secret scanning is GitHub's own on this side, so the gitleaks job is GitLab's
 # alone.
@@ -179,3 +180,91 @@ jobs:
           path: |
             reports/
             coverage/
+
+  # The install every visitor gets, then the site built against the mock. A
+  # build that passes says the files compile. It does not say a page
+  # has anything on it: the smoke job does.
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: corepack enable npm && corepack prepare --activate
+
+      - name: Install the site as a visitor does
+        run: npm ci
+
+      - name: Build the site against the mock
+        run: npm run build
+
+  # The site in a browser. An entity with no wrapper is not an error,
+  # only an empty element, so the spec looks for what the wrappers render: by
+  # heading, link name and visible text, never by a class or a framework global.
+  # Playwright starts the site on the mock itself.
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            test/package-lock.json
+
+      - run: corepack enable npm && corepack prepare --activate
+
+      - name: Install the site as a visitor does
+        run: npm ci
+
+      - name: Install Playwright and its browser
+        run: npm run test:smoke:install && npx --prefix test playwright install --with-deps chromium
+
+      - run: npm run test:smoke
+
+      # Only the built site can show one reader's page kept for the next.
+      - run: npm run test:smoke:built
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ failure() }}
+        with:
+          name: smoke-results
+          path: reports/smoke/
+
+  # The codespace a reader opens from the README's badge: build it as
+  # Codespaces does, then start the site in it and wait for the page of topics.
+  # `devcontainer up` would run postAttachCommand and wait on the dev server,
+  # which never exits, so it skips that and smoke.sh starts the site instead.
+  # GitHub only, since GitLab's runners have no Docker to build it with.
+  devcontainer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install the Dev Container CLI
+        run: npm install -g @devcontainers/cli@0.93.0
+
+      - name: Build the devcontainer and install the site in it
+        run: devcontainer up --workspace-folder . --skip-post-attach
+
+      - name: Start the site and check the page of topics
+        run: devcontainer exec --workspace-folder . bash .devcontainer/smoke.sh

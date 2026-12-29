@@ -31,3 +31,4 @@ susanwilliams
 vars
 volar
 webp
+watchpack
