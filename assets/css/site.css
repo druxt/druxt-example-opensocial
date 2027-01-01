@@ -906,6 +906,24 @@ main:focus {
   box-shadow: none;
 }
 
+/* The people to log in as: side by side, the name over the role. */
+.os-people {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+.os-people form {
+  display: flex;
+}
+.os-people .button {
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-start;
+  height: auto;
+  padding: 0.6rem 0.4rem;
+  white-space: normal;
+}
+
 @media (min-width: 1024px) {
   .os-main {
     padding: 2rem 0 3rem;

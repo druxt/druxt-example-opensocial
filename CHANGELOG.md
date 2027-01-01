@@ -35,6 +35,7 @@ Changes to this example are recorded here. The format is
 - Guests post in the home stream and in groups, like things, and join the groups
   that anybody can join. None of it changes a number or a list for anyone else.
 - Files for hosting the site and its Drupal on Lagoon.
+- The login page has a button for each of the demo's members. One press logs in.
 
 ### Fixed
 

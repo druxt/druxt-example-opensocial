@@ -98,7 +98,7 @@ The site needs Open Social with its demo content, and the [Druxt module](https:/
 - A list asks Drupal for 50 at most, which is more than this demo has. On a larger site, what comes after that is missing, and a group that isn't in the list has no page.
 - Drupal's own search isn't in the recording. **Find anything** matches names, not text, and only the first 50 groups and members.
 - A visitor sees letters in place of faces. Open Social keeps its members' pictures for members.
-- This is a demo: each password is the same as its username, and the login page says so.
+- This is a demo: each password is the same as its username. The login page has a button for each member.
 
 ## Contributing
 
