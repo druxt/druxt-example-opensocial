@@ -2,7 +2,7 @@
   "name": "druxt-example-opensocial",
   "private": true,
   "description": "A Druxt site on decoupled-drupal-mock's Open Social preset: Open Social's demo community, where each member sees their own, with no Drupal site.",
-  "packageManager": "npm@10.9.2",
+  "packageManager": "npm@10.9.11",
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "node scripts/dev.mjs build",
@@ -28,9 +28,9 @@
   },
   "dependencies": {
     "@druxt/example-tools": "1.0.0-alpha.1",
-    "@fontsource-variable/bricolage-grotesque": "6.0.1",
-    "@fontsource/figtree": "6.0.0",
-    "axios": "0.35.0",
+    "@fontsource-variable/bricolage-grotesque": "6.0.3",
+    "@fontsource/figtree": "6.0.1",
+    "axios": "0.36.0",
     "bulma": "1.0.4",
     "decoupled-drupal-mock": "1.0.0-alpha.7",
     "decoupled-drupal-mock-opensocial": "1.0.0-alpha.7",
@@ -40,12 +40,12 @@
   },
   "overrides": {
     "@nuxt/webpack": {
-      "watchpack": "2.6.4"
+      "watchpack": "2.9.0"
     },
     "http-proxy-middleware": "2.0.12"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=18.20.8"
   },
   "license": "MIT"
 }

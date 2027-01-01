@@ -178,7 +178,7 @@ lint:attribution:
 
 lint:json:
   stage: lint
-  image: python:3.12-slim
+  image: python:3.15-slim
   interruptible: true
   script:
     - section_start "json" "Validating JSON"
@@ -194,7 +194,7 @@ lint:json:
 
 lint:shell:
   stage: lint
-  image: koalaman/shellcheck-alpine:v0.10.0
+  image: koalaman/shellcheck-alpine:v0.12.0
   interruptible: true
   before_script: []
   script:
@@ -205,7 +205,7 @@ lint:shell:
 # whatever yamllint finds, and the job fails for either.
 lint:yaml:
   stage: lint
-  image: python:3.12-slim
+  image: python:3.15-slim
   interruptible: true
   variables:
     ACTIONLINT_VERSION: '1.7.12'
@@ -237,7 +237,7 @@ lint:yaml:
 
 secret-detection:
   stage: lint
-  image: alpine:3.21
+  image: alpine:3.25
   interruptible: true
   dependencies: []
   variables:
@@ -340,7 +340,7 @@ test:build:
 # own, at the version test/package.json pins, so the browser is already there.
 test:smoke:
   extends: .node
-  image: mcr.microsoft.com/playwright:v1.63.0-noble
+  image: mcr.microsoft.com/playwright:v1.66.1-noble
   stage: test
   needs: []
   cache:
