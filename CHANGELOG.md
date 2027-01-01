@@ -46,6 +46,9 @@ Changes to this example are recorded here. The format is
 - The form for a topic or an event asks for its text, which Open Social needs.
 - A sign-in tells Drupal the visitor's address, when a host in front of the site
   gives it. Drupal counted every visitor's wrong passwords together.
+- A second deploy, and the daily reset, wait until Drupal's web server turns
+  visitors away. It could serve a page from a half-installed database, and the
+  install then failed.
 
 ### Removed
 

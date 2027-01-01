@@ -268,6 +268,18 @@ jobs:
       - name: Install the demo
         run: docker compose exec -T cli .devtools/provision
 
+      # As the second deploy does: the site has served pages, and a visitor still
+      # asks for them.
+      - name: Install it again, over the one in use
+        run: |
+          visit() { docker compose exec -T cli curl --silent --output /dev/null --write-out '%{http_code}\n' http://nginx:8080/jsonapi; }
+          test "$(visit)" = 200
+          while sleep 1; do visit; done > visits.txt &
+          docker compose exec -T cli .devtools/provision
+          kill $!
+          grep --quiet 503 visits.txt
+          test "$(visit)" = 200
+
       - name: Keep it, and put it back
         run: |
           docker compose exec -T cli .devtools/demo-snapshot

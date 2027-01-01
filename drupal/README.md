@@ -11,7 +11,7 @@
 | `.devtools/demo-content`    | Draws over the demo's photographs, and moves its email addresses to example.com |
 | `.devtools/harden.php`      | Takes away the permissions a public demo can't give                             |
 
-While the first and the third run, Drupal answers 503. If one fails, it goes on doing so until a later run succeeds.
+While the first and the third run, Drupal answers 503. Each waits until the web server really does, before it touches the database. If one fails, Drupal goes on answering 503 until a later run succeeds.
 
 ## Try it on your machine
 
