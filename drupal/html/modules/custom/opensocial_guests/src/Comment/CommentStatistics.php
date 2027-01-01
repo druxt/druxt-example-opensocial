@@ -49,9 +49,6 @@ final class CommentStatistics extends CoreCommentStatistics {
       return;
     }
     parent::update($comment);
-    $guests = $this->database->select('opensocial_guests_mark', 'm')
-      ->fields('m', ['entity_id'])
-      ->condition('entity_type', 'user');
     $hidden = $this->database->select('opensocial_guests_mark', 'h')
       ->fields('h', ['entity_id'])
       ->condition('entity_type', 'comment');
@@ -62,7 +59,7 @@ final class CommentStatistics extends CoreCommentStatistics {
       ->condition('field_name', $comment->getFieldName())
       ->condition('status', CommentInterface::PUBLISHED)
       ->condition('default_langcode', 1)
-      ->condition('uid', $guests, 'NOT IN')
+      ->condition('uid', $this->spaces->everyGuest(), 'NOT IN')
       ->condition('cid', $hidden, 'NOT IN')
       ->orderBy('created', 'DESC')
       ->orderBy('cid', 'DESC')

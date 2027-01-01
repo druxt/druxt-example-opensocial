@@ -25,7 +25,7 @@
     </StickyBar>
     <div class="columns is-variable is-5">
       <div class="column is-8">
-        <NuxtChild v-bind="{ events, members, posts, topics }" />
+        <NuxtChild v-bind="{ events, group, members, posts, topics }" />
       </div>
       <aside class="column">
         <div class="os-stack os-side">

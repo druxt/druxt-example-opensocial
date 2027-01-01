@@ -42,12 +42,14 @@ the root package and runs `npm run dev` in the visitor's browser.
   form for anything else needs its type added there.
 - **What a guest writes stays in their space.** Only the live Drupal makes guests,
   and the site finds out by asking it: never add a setting for it. Everything that
-  keeps spaces apart is in the `opensocial_guests` module, and nothing in it names a
-  type of content. After a change to `drupal/`, run its tests: `drupal/README.md`.
+  keeps spaces apart is in the `opensocial_guests` module. Where Drupal keeps a
+  number or a list of its own, as it does for likes and members, the module counts
+  again for the space. After a change to `drupal/`, run its tests: `drupal/README.md`.
 - **A visitor's address comes from `server/address.js`.** Never pass on
   `X-Forwarded-For` as it came.
 - **Show no control Drupal refuses.** The mock answers 405 to a post, a like,
-  joining a group and enrolling, so the pages have none of them.
+  joining a group and enrolling. A post, a like and joining are there for a guest
+  alone, who has `reader.space` in the store.
 - **Bulma first.** Use its parts and its variables before writing CSS, and add no
   other UI framework. `assets/css/site.css` has what Bulma has no part for.
 - **The screenshots are GPL-2.0-or-later**, as they show Open Social's demo

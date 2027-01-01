@@ -6,6 +6,7 @@ namespace Drupal\opensocial_guests\Hook;
 
 use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Access\AccessResultInterface;
+use Drupal\Core\Database\Connection;
 use Drupal\Core\Database\Query\AlterableInterface;
 use Drupal\Core\Database\Query\SelectInterface;
 use Drupal\Core\Entity\ContentEntityInterface;
@@ -15,6 +16,8 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Hook\Order\Order;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\opensocial_guests\Entity\RelationshipStorage;
+use Drupal\opensocial_guests\Entity\VoteResultStorage;
 use Drupal\opensocial_guests\Spaces;
 
 /**
@@ -35,6 +38,7 @@ final class Isolation {
   public function __construct(
     private readonly Spaces $spaces,
     private readonly EntityTypeManagerInterface $entityTypeManager,
+    private readonly Connection $database,
   ) {}
 
   /**
@@ -92,7 +96,34 @@ final class Isolation {
       $mine = $this->spaces->readBy($account instanceof AccountInterface ? $account : NULL);
       if ($mine !== NULL) {
         $this->narrow($query, $mine);
+        $this->settle($query);
       }
+    }
+  }
+
+  /**
+   * Has two types loaded and counted for each space.
+   */
+  #[Hook('entity_type_alter', order: Order::Last)]
+  public function storage(array &$entity_types): void {
+    $entity_types['group_content']->setStorageClass(RelationshipStorage::class);
+    $entity_types['vote_result']->setStorageClass(VoteResultStorage::class);
+  }
+
+  /**
+   * Notifies nobody of what they can't read.
+   *
+   * Open Social keeps who is told of what in a table of its own, and counts what
+   * is in it with no word of access.
+   */
+  #[Hook('activity_insert', order: Order::Last)]
+  public function notify(EntityInterface $activity): void {
+    $space = $this->spaces->of($activity);
+    if ($space !== Spaces::SHARED) {
+      $this->database->delete('activity_notification_status')
+        ->condition('aid', $activity->id())
+        ->condition('uid', $this->spaces->guests($space) ?: [0], 'NOT IN')
+        ->execute();
     }
   }
 
@@ -108,10 +139,12 @@ final class Isolation {
 
   /**
    * Whether a query is for somebody to read: a view, or a list with access.
+   *
+   * Open Social counts the members of a group with no access asked for.
    */
   private function isRead(SelectInterface $query): bool {
     $types = array_keys($this->entityTypeManager->getDefinitions());
-    return $query->hasAnyTag('views', 'comment_filter', 'entity_access', ...array_map(fn ($type) => "{$type}_access", $types));
+    return $query->hasAnyTag('views', 'comment_filter', 'entity_access', 'entity_query_group_content', ...array_map(fn ($type) => "{$type}_access", $types));
   }
 
   /**
@@ -135,6 +168,25 @@ final class Isolation {
     }
     foreach ($query->getUnion() as $union) {
       $this->narrow($union['query'], $mine);
+    }
+  }
+
+  /**
+   * Has a list put things of the same second in one order.
+   *
+   * Without it the database gives them as it finds them, and that can be another
+   * order for everyone once a guest has written.
+   */
+  private function settle(SelectInterface $query): void {
+    if (!$query->hasTag('views') || !$query->getOrderBy() || $query->getGroupBy()) {
+      return;
+    }
+    foreach ($query->getFields() as $field) {
+      $table = $query->getTables()[$field['table']]['table'] ?? NULL;
+      if (is_string($table) && ($this->tables()[$table][1] ?? NULL) === $field['field']) {
+        $query->orderBy("$field[table].$field[field]", 'DESC');
+        return;
+      }
     }
   }
 

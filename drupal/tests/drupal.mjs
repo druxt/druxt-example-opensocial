@@ -41,6 +41,15 @@ export class Reader {
       body: { data: { type, attributes, relationships } },
     })
   }
+
+  /** Presses a button of the site's that JSON:API has nothing for. */
+  press(what, { id, type }, state) {
+    return this.ask(`/opensocial/guests/${what}?_format=json`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: { type, id, [what === 'like' ? 'liked' : 'member']: state },
+    })
+  }
 }
 
 const sessionOf = (answer) =>
@@ -112,3 +121,18 @@ export const comment = (on, words) => [
   { entity_type: 'node', field_name: 'field_topic_comments', field_comment_body: text(words) },
   { entity_id: { data: { type: on.type, id: on.id } } },
 ]
+
+/** What a post needs, in the home stream or a group's. */
+export const post = (words, group, visibility = '2') => [
+  'post--post',
+  { field_post: words, field_visibility: visibility },
+  group && { field_recipient_group: { data: { type: group.type, id: group.id } } },
+]
+
+/** The words of a page, without what is another every time: how long ago it was. */
+export const wordsOf = ({ text }) =>
+  text
+    .replace(/<(script|style|head|svg)\b[\s\S]*?<\/\1>/g, '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/(\d+ (second|minute|hour|day|week|month|year)s? )+ago/g, 'ago')

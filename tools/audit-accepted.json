@@ -4,7 +4,8 @@
     "nuxt": "Nuxt 2.18.1 is the last release of Nuxt 2, which is past its end of life. These packages are in its build chain, its development server and its server renderer, and no release of Nuxt 2 updates them. They clear when the demo moves to Druxt 2 on a current Nuxt.",
     "webpack": "webpack 4 is the bundler Nuxt 2 builds with. These are in packages webpack 4 depends on, which webpack 5 replaced, and Nuxt 2 cannot use webpack 5. It builds the site's own files and nothing a visitor sends.",
     "druxt-site": "Druxt 0.x installs @nuxtjs/axios, with axios 0.21 beneath it, and @nuxtjs/proxy, with http-proxy-middleware 1. Neither module has a later release for Nuxt 2. Here they ask the mock on the same machine for recorded content and nothing else. The axios the site itself installs is a patched release.",
-    "domutils": "domutils 2 and 3 have no patched release. The fix is in 4.1.0, and the css-select and htmlparser2 releases in Nuxt 2's build chain fail with it. Nothing in that chain calls the two functions the high advisories are about: svgo and node-html-parser bring their own removeSubsets, renderkid only compiles and tests selectors, and no package reads a feed. It clears when the example moves to Druxt 2 on a current Nuxt."
+    "domutils": "domutils 2 and 3 have no patched release. The fix is in 4.1.0, and the css-select and htmlparser2 releases in Nuxt 2's build chain fail with it. Nothing in that chain calls the two functions the high advisories are about: svgo and node-html-parser bring their own removeSubsets, renderkid only compiles and tests selectors, and no package reads a feed. It clears when the example moves to Druxt 2 on a current Nuxt.",
+    "html-minifier-terser": "No release of html-minifier-terser has the fix. Nuxt minifies with it when it builds the page that all others go in, from the site's own files, and when it generates a static site, which this example does not do. A page that the server renders for a reader does not go through it, so nothing that a guest or a member writes does. It clears when the example moves to Druxt 2 on a current Nuxt."
   },
   "accepted": [
     {
@@ -178,6 +179,24 @@
       "package": "domutils",
       "severity": "high",
       "title": "domutils: Nested feed items multiply media objects in getFeed()",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-8hjf-fpv2-qp3w",
+      "package": "html-minifier-terser",
+      "severity": "high",
+      "title": "HTML Minifier: Denial of service through quadratic processing time on crafted input",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-fqqw-8w82-9whr",
+      "package": "html-minifier-terser",
+      "severity": "high",
+      "title": "HTML Minifier: Template injection through escaped template delimiters that minification decodes",
       "through": [
         "nuxt"
       ]

@@ -15,6 +15,8 @@ use Drupal\opensocial_guests\Hook\Isolation;
 #[RemoveHook('entity_field_access_alter', class: Isolation::class, method: 'field')]
 #[RemoveHook('query_alter', class: Isolation::class, method: 'query')]
 #[RemoveHook('entity_build_defaults_alter', class: Isolation::class, method: 'build')]
+#[RemoveHook('entity_type_alter', class: Isolation::class, method: 'storage')]
+#[RemoveHook('activity_insert', class: Isolation::class, method: 'notify')]
 final class Open {
 
   /**
@@ -22,6 +24,8 @@ final class Open {
    */
   #[Hook('entity_field_access_alter')]
   #[Hook('query_alter')]
+  #[Hook('entity_type_alter')]
+  #[Hook('activity_insert')]
   public function nothing(): void {}
 
 }

@@ -18,6 +18,9 @@ opensocial_guests.settings:
         writes:
           type: integer
           label: 'Writes of a guest in ten minutes'
+        clicks:
+          type: integer
+          label: 'Likes and joins of a guest in ten minutes'
         line:
           type: integer
           label: 'Longest line'

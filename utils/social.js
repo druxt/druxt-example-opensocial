@@ -61,6 +61,10 @@ export const person = (user, included) => {
 export const authorOf = (resource) =>
   person(related(resource, 'uid') || related(resource, 'user_id'), resource.included)
 
+/** Whether a group lets anybody join with one press, and not by asking or by invitation. */
+export const isOpen = ({ attributes }) =>
+  String([].concat(attributes.field_group_allowed_join_method || [])) === 'direct'
+
 /** The group something is in, when the reader may know of it. */
 export const groupOf = (resource) => {
   const group = firstOf(resource, 'groups') || firstOf(resource, 'field_recipient_group')
@@ -80,10 +84,10 @@ export const groupIds = ({ relationships }) =>
     [].concat((relationships[field] || {}).data || []).map(({ id }) => id)
   )
 
-/** Whether something is a member's own. */
+/** Whether something is a member's own. A post has its author in a field of its own name. */
 export const isOwn = (resource, uuid) => {
-  const { uid } = (resource || {}).relationships || {}
-  return !!uuid && ((uid || {}).data || {}).id === uuid
+  const { uid, user_id: poster } = (resource || {}).relationships || {}
+  return !!uuid && ((uid || poster || {}).data || {}).id === uuid
 }
 
 /** A post's audience is a number. 0 is a group's or a member's page, which the community reads. */

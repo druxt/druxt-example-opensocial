@@ -247,6 +247,24 @@ test.describe('smoke: who is reading', () => {
     expect(await page.content()).not.toContain(session[0].value)
   })
 
+  test('one press logs in as a member of the demo, with no JavaScript', async ({
+    baseURL,
+    browser,
+  }) => {
+    const context = await browser.newContext({ baseURL, javaScriptEnabled: false })
+    const page = await context.newPage()
+    for (const [index, name] of [
+      [1, 'Chris Hall Member'],
+      [2, 'Susan Williams Board member'],
+      [3, 'Ben Flórez Site manager'],
+    ]) {
+      await page.goto('/user/login')
+      await content(page).getByRole('button', { name, exact: true }).click()
+      await expect(content(page)).toContainText(READERS[index].greeting)
+    }
+    await context.close()
+  })
+
   test('signing in and out works with no JavaScript', async ({ baseURL, browser }) => {
     const context = await browser.newContext({ baseURL, javaScriptEnabled: false })
     const page = await context.newPage()

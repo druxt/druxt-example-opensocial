@@ -10,6 +10,7 @@ import {
   comment,
   event,
   join,
+  post,
   Reader,
   signIn,
   text,
@@ -17,6 +18,7 @@ import {
 } from './drupal.mjs'
 
 const JOIN = /The members of this demo only read\. Join as a guest to write\./
+const GROUPS = '/jsonapi/group/flexible_group?sort=drupal_internal__id'
 const SHARED = '/jsonapi/node/topic?filter[drupal_internal__nid]=3'
 
 let guest
@@ -51,6 +53,7 @@ describe('the demo’s own people', () => {
         await topic(member, 'Hello', 'Hello'),
         event('Hello', 'Hello'),
         comment(on, 'Hello'),
+        post('Hello'),
       ]) {
         const answer = await member.create(...one)
         assert.equal(answer.status, 403, `${member.name}: ${one[0]}`)
@@ -79,9 +82,33 @@ describe('the demo’s own people', () => {
     }
   })
 
+  test('like nothing, and join and leave no group', async () => {
+    const [group] = (await members[0].ask(GROUPS)).json.data
+    for (const member of members) {
+      for (const [what, thing] of [
+        ['like', on],
+        ['member', group],
+      ])
+        for (const state of [true, false]) {
+          const answer = await member.press(what, thing, state)
+          assert.equal(answer.status, 403, `${member.name}: ${what}`)
+          assert.match(answer.text, JOIN, `${member.name}: ${what}`)
+        }
+      // Drupal's own button is a plain link.
+      assert.equal((await member.ask('/like_and_dislike/node/like/3')).status, 403)
+    }
+  })
+
   test('are refused by Drupal’s other ways to write as well', async () => {
     const [chris] = members
-    const pages = ['/node/add/topic', '/node/3/edit', '/user/2/edit', '/group/add']
+    const pages = [
+      '/node/add/topic',
+      '/node/3/edit',
+      '/post/add/post',
+      '/post/2/edit',
+      '/user/2/edit',
+      '/group/add',
+    ]
     for (const page of pages) {
       const { status, text } = await chris.ask(page)
       assert.ok([403, 404].includes(status), `${page}: ${status} ${text.slice(0, 4000)}`)
@@ -92,6 +119,8 @@ describe('the demo’s own people', () => {
     const visitor = new Reader('visitor')
     const answer = await visitor.create(...event('Hello', 'Hello'))
     assert.ok([401, 403].includes(answer.status), String(answer.status))
+    for (const what of ['like', 'member'])
+      assert.equal((await visitor.press(what, on, true)).status, 403)
   })
 })
 
@@ -138,6 +167,9 @@ describe('what a guest writes', () => {
   test('is checked in a comment, and when it changes', async () => {
     const said = await guest.create(...comment(on, 'See www.example.com'))
     assert.equal(said.status, 422)
+    const posted = await guest.create(...post('See www.example.com'))
+    assert.equal(posted.status, 422)
+    assert.match(Object.keys(problems(posted))[0], /field_post/)
     const mine = await guest.create(...(await topic(guest, 'Tea', 'Tea at four. It is <3 hours')))
     // A sign that is not a tag is fine.
     assert.equal(mine.status, 201, mine.text.slice(0, 300))
@@ -167,9 +199,58 @@ describe('what a guest writes', () => {
     assert.equal(other.status, 403)
   })
 
-  test('is a topic, an event or a comment, and nothing else yet', async () => {
+  test('is a post of plain text, for the community or a group they are in', async () => {
+    const poster = await join()
+    const groups = (await poster.ask(GROUPS)).json.data
+    const [group] = groups
+    const [person] = (await poster.ask('/jsonapi/user/user?filter[name]=benflorez')).json.data
+    const [type, attributes] = post('Hello')
+    assert.equal((await poster.create(...post('Tea at four.\nBring a cup.'))).status, 201)
+    assert.equal((await poster.create(...post('Hello', undefined, '1'))).status, 201)
+    const long = await poster.create(...post(`<b>One</b> ${'tea '.repeat(400)}`))
+    assert.equal(long.status, 201, long.text.slice(0, 300))
+    // A tag is words here, as a post has no format.
+    assert.match(long.json.data.attributes.field_post.processed, /^<p>&lt;b&gt;One/)
+    const html = { value: '<b>One</b>', format: 'basic_html' }
+    assert.equal((await poster.create(...post(html))).status, 422)
+    // In no group, to one person, for a group they are not in, and in one.
     for (const one of [
-      ['post--post', { field_post: 'Hello' }],
+      post('Hello', undefined, '3'),
+      post('Hello', undefined, '0'),
+      post('Hello', group),
+      post('Hello', group, '3'),
+      post('Hello', groups[4], '3'),
+      post('a'.repeat(2001)),
+      post('Hello [~benflorez]'),
+    ]) {
+      const answer = await poster.create(...one)
+      assert.equal(answer.status, 422, `${JSON.stringify(one)}: ${answer.text.slice(0, 300)}`)
+    }
+    const to = { field_recipient_user: { data: { type: 'user--user', id: person.id } } }
+    assert.equal((await poster.create(type, attributes, to)).status, 403)
+    const picture = await poster.create('post--photo', attributes)
+    assert.equal(picture.status, 405)
+
+    assert.deepEqual((await poster.press('member', group, true)).json, { member: true })
+    const said = await poster.create(...post('Hello', group))
+    assert.equal(said.status, 201, said.text.slice(0, 300))
+    // Not for more readers than the group has, and not moved to another.
+    assert.equal((await poster.create(...post('Hello', group, '1'))).status, 422)
+    const { id } = said.json.data
+    const moved = await poster.ask(`/jsonapi/post/post/${id}`, {
+      method: 'PATCH',
+      body: { data: { id, type, relationships: post('', groups[1])[2] } },
+    })
+    assert.equal(moved.status, 422)
+    assert.equal((await change(poster, said.json.data, { field_post: 'Tea' })).status, 200)
+    const gone = await poster.ask(`/jsonapi/post/post/${id}`, { method: 'DELETE' })
+    assert.equal(gone.status, 204)
+  })
+
+  test('is that, a topic, an event or a comment, and nothing else', async () => {
+    for (const one of [
+      ['vote--like', { value: 1 }],
+      ['group_content--flexible_group-group_membership', {}],
       ['group--flexible_group', { label: 'Mine' }],
       ['user--user', { name: 'Mine' }],
       ['file--file', { filename: 'a.png' }],
@@ -196,6 +277,50 @@ describe('what a guest writes', () => {
     // Another guest of the same space has their own count.
     const friend = await join(busy.invite)
     assert.equal((await friend.create(...comment(on, 'Hello'))).status, 201)
+  })
+})
+
+describe('what a guest presses', () => {
+  test('is one of the things there are, and says what it is for', async () => {
+    const [group] = (await guest.ask(GROUPS)).json.data
+    const type = { 'content-type': 'application/json' }
+    const send = (what, body, headers = type) =>
+      guest.ask(`/opensocial/guests/${what}?_format=json`, { method: 'POST', headers, body })
+    const like = { type: on.type, id: on.id, liked: true }
+    for (const body of [{}, [], 'yes', { ...like, liked: 'yes' }, { ...like, id: 3 }])
+      assert.equal((await send('like', body)).status, 400, JSON.stringify(body))
+    for (const body of [
+      { ...like, id: randomUUID() },
+      { ...like, type: 'node--event' },
+      { ...like, type: 'no_such--thing' },
+      { ...like, type: 'node' },
+    ])
+      assert.equal((await send('like', body)).status, 404, JSON.stringify(body))
+    // A person and a group are not among what Open Social has likes on.
+    for (const thing of [group, { type: 'user--user', id: guest.uuid }])
+      assert.equal((await guest.press('like', thing, true)).status, 403, thing.type)
+    assert.equal((await guest.press('member', on, true)).status, 400)
+    // Another site's page has no token, and can't send JSON.
+    assert.equal((await send('like', like, { ...type, 'x-csrf-token': '' })).status, 403)
+    const form = { 'content-type': 'application/x-www-form-urlencoded' }
+    assert.equal((await send('like', like, form)).status, 415)
+    assert.equal((await guest.ask('/like_and_dislike/node/like/3')).status, 403)
+  })
+
+  test('stops after as many times as the settings say, and not what they write', async () => {
+    const busy = await join()
+    for (let at = 0; at < 60; at++) {
+      const answer = await busy.press('like', on, at % 2 === 0)
+      assert.equal(answer.status, 200, `${at}: ${answer.text.slice(0, 300)}`)
+    }
+    const last = await busy.press('like', on, true)
+    assert.equal(last.status, 429)
+    assert.match(last.json.message, /Wait/)
+    const [group] = (await busy.ask(GROUPS)).json.data
+    assert.equal((await busy.press('member', group, true)).status, 429)
+    assert.equal((await busy.create(...post('Hello'))).status, 201)
+    const friend = await join(busy.invite)
+    assert.equal((await friend.press('like', on, true)).status, 200)
   })
 })
 

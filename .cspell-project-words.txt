@@ -44,6 +44,7 @@ symfony
 uselagoon
 vars
 volar
+votingapi
 watchpack
 webp
 zaporylie

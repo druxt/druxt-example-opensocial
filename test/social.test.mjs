@@ -87,6 +87,9 @@ describe('who can read it', () => {
     expect(social.isOwn(topic, 'u2')).toBe(false)
     expect(social.isOwn(topic, '')).toBe(false)
     expect(social.isOwn(null, 'u5')).toBe(false)
+    const post = { relationships: { user_id: { data: { id: 'u5' } } } }
+    expect(social.isOwn(post, 'u5')).toBe(true)
+    expect(social.isOwn(post, 'u2')).toBe(false)
   })
 })
 
@@ -221,3 +224,13 @@ test('the menu marks the list a page belongs to', () => {
   expect(sectionOf('/user/login')).toBe('/user/login')
   expect(sectionOf('/')).toBe('/')
 })
+
+test.each([
+  ['direct', true],
+  [['direct'], true],
+  ['added', false],
+  [['direct', 'request'], false],
+  [undefined, false],
+])('a group that is joined by %j', (method, open) =>
+  expect(social.isOpen({ attributes: { field_group_allowed_join_method: method } })).toBe(open)
+)

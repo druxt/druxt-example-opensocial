@@ -682,6 +682,27 @@ main {
   font-size: 0.9375rem;
   cursor: pointer;
 }
+.os-keep + .os-keep {
+  margin-left: 0;
+}
+.os-foot > .os-like:first-child,
+.os-comment > div > .os-like,
+.os-line > .os-like {
+  margin-left: 0;
+}
+.os-foot > .os-like:first-child {
+  margin-left: 1.5rem;
+}
+.os-like[aria-pressed='true'] svg {
+  fill: currentcolor;
+}
+.os-write.is-post {
+  align-items: flex-start;
+}
+.os-write.is-post > div {
+  flex: 1;
+  min-width: 0;
+}
 .os-keep:hover {
   text-decoration: underline;
 }
@@ -883,6 +904,24 @@ main {
 main:focus {
   outline: none;
   box-shadow: none;
+}
+
+/* The people to log in as: side by side, the name over the role. */
+.os-people {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+.os-people form {
+  display: flex;
+}
+.os-people .button {
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-start;
+  height: auto;
+  padding: 0.6rem 0.4rem;
+  white-space: normal;
 }
 
 @media (min-width: 1024px) {

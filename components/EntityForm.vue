@@ -47,6 +47,9 @@ export default {
       // Druxt keeps the lists it has fetched, and this may belong in one.
       this.$store.commit('druxt/flushCollection', {})
       this.$emit('saved', resource)
+      // Druxt's form is now one for what it saved, and would change that next. A
+      // form for something new, with more typed in it since, makes another.
+      if (!this.resource.id) this.$refs.druxt.model = this.resource
     },
     async send() {
       if (this.busy || !this.check()) return

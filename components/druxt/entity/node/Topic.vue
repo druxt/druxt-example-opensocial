@@ -12,7 +12,9 @@
           </header>
           <Byline :entity="entity" />
           <RichText :field="entity.attributes.body" class="is-large" />
-          <p><KeepButton :entity="entity" /></p>
+          <p class="os-line">
+            <LikeButton :entity="entity" :what="title" /><KeepButton :entity="entity" />
+          </p>
           <OwnerActions v-if="own" :entity="entity" kind="topic" />
         </article>
         <Comments :entity="entity" field="field_topic_comments" />

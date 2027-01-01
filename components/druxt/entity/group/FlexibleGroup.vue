@@ -16,6 +16,7 @@
               are a member
             </span>
           </p>
+          <JoinGroup class="mt-4" :group="entity" :member="belongs()" />
         </div>
       </div>
     </div>

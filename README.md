@@ -94,11 +94,11 @@ The site needs Open Social with its demo content, and the [Druxt module](https:/
 ## Good to know
 
 - What you write is in the mock's memory. It is gone when the mock stops.
-- Posts, likes, joining a group and enrolling in an event aren't here. The mock doesn't accept them.
+- Writing a post, likes and joining a group are only on the live site, for guests. The mock doesn't accept them. Enrolling in an event isn't here.
 - A list asks Drupal for 50 at most, which is more than this demo has. On a larger site, what comes after that is missing, and a group that isn't in the list has no page.
 - Drupal's own search isn't in the recording. **Find anything** matches names, not text, and only the first 50 groups and members.
 - A visitor sees letters in place of faces. Open Social keeps its members' pictures for members.
-- This is a demo: each password is the same as its username, and the login page says so.
+- This is a demo: each password is the same as its username. The login page has a button for each member.
 
 ## Contributing
 

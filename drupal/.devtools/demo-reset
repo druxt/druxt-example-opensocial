@@ -30,10 +30,8 @@ fi
 
 # Web requests answer 503 from here to the end. After a failure they still do:
 # half a site is worse than none, and the next run starts again.
-touch "$FILES/.provisioning"
 trap '[ $? = 0 ] || echo "Reset failed. The site answers 503 until it succeeds." >&2' EXIT
-# A request that had begun gets time to end.
-sleep "${DEMO_RESET_WAIT:-5}"
+.devtools/close-site "$FILES"
 
 echo "==> Back to the demo of $(cat "$DIR/taken")"
 drush sql:drop --yes > /dev/null

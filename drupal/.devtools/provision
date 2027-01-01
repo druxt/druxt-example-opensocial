@@ -33,8 +33,8 @@ flock -n 9 || { echo "A reset has run for 15 minutes. Nothing was installed." >&
 
 # Web requests answer 503 from here to the end. After a failure they still do:
 # half a site is worse than none, and the next run starts again.
-touch "$FILES/.provisioning"
 trap '[ $? = 0 ] || echo "Provision failed. The site answers 503 until it succeeds." >&2' EXIT
+.devtools/close-site "$FILES"
 
 # A copy of the site before this one is no use to it.
 rm -rf "$PRIVATE/.demo-reset"

@@ -47,15 +47,16 @@ export const actions = {
     if (state.space && !state.person) commit('set', { guests: null, space: null })
   },
 
-  /** Asks whether there are guests here, and for a guest's own space. Without the module there is no such address. */
+  /** Asks whether there are guests here, and for a guest's own space and the likes in it. Without the module there is no such address. */
   async askGuests({ commit }) {
     const { data } = await this.$druxt.axios.get(GUESTS).catch((error) => {
       if ((error.response || {}).status !== 404) throw error
       return { data: {} }
     })
-    const { guest, invite, people } = data
+    const { guest, invite, likes, people } = data
     if (typeof guest !== 'boolean') return commit('set', { guests: false })
     commit('set', { guests: true, space: guest ? { invite, people } : null })
+    commit('likes/set', guest ? likes || {} : null, { root: true })
   },
 
   /** Asks who is in a guest's space by now. */

@@ -104,7 +104,7 @@ final class Writing {
     if (!$entity instanceof ContentEntityInterface || $space === NULL || $this->currentUser->isAnonymous()) {
       return;
     }
-    if ($space !== Spaces::SHARED && $this->guests->fieldsOf($entity->getEntityTypeId(), $entity->bundle())) {
+    if ($space !== Spaces::SHARED && ($this->guests->isClicking() || $this->guests->fieldsOf($entity->getEntityTypeId(), $entity->bundle()))) {
       $this->writes = TRUE;
     }
     if (!$this->writes) {

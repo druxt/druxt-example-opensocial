@@ -32,7 +32,10 @@ Changes to this example are recorded here. The format is
 - Guests on the live site: a visitor joins with one press, writes topics, events
   and comments, and invites others with a link. Only the people in a space see
   what is in it.
+- Guests post in the home stream and in groups, like things, and join the groups
+  that anybody can join. None of it changes a number or a list for anyone else.
 - Files for hosting the site and its Drupal on Lagoon.
+- The login page has a button for each of the demo's members. One press logs in.
 
 ### Fixed
 
@@ -44,6 +47,9 @@ Changes to this example are recorded here. The format is
 - The form for a topic or an event asks for its text, which Open Social needs.
 - A sign-in tells Drupal the visitor's address, when a host in front of the site
   gives it. Drupal counted every visitor's wrong passwords together.
+- A second deploy, and the daily reset, wait until Drupal's web server turns
+  visitors away. It could serve a page from a half-installed database, and the
+  install then failed.
 
 ### Removed
 

@@ -32,6 +32,8 @@ const BOXES = {
   field_event_date_end: 'end',
   field_event_location: 'place',
   field_topic_type: 'kind',
+  field_post: 'post',
+  field_recipient_group: 'post',
 }
 
 /**
@@ -124,6 +126,18 @@ export const resourceOf = (type, form, was) => ({
           field_topic_type: { data: [{ type: 'taxonomy_term--topic_types', id: form.kind }] },
         },
       }
+    : {}),
+})
+
+/** Who reads a post, by Open Social's number for the community. */
+const COMMUNITY = '2'
+
+/** A post as the JSON:API resource to send: in the home stream, or in a group. */
+export const postOf = (text, group) => ({
+  type: 'post--post',
+  attributes: { field_post: text.trim(), field_visibility: COMMUNITY },
+  ...(group
+    ? { relationships: { field_recipient_group: { data: { type: group.type, id: group.id } } } }
     : {}),
 })
 

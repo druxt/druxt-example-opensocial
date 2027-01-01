@@ -29,6 +29,7 @@ final class Guests {
 
   private const JOINS = 'opensocial_guests.join';
   private const WRITES = 'opensocial_guests.write';
+  private const CLICKS = 'opensocial_guests.click';
 
   /**
    * The time that guests of one address are counted over, in seconds.
@@ -39,6 +40,11 @@ final class Guests {
    * The time that what a guest writes is counted over, in seconds.
    */
   private const TEN_MINUTES = 600;
+
+  /**
+   * Whether a click of a guest is being saved.
+   */
+  private bool $clicking = FALSE;
 
   public function __construct(
     private readonly ConfigFactoryInterface $config,
@@ -57,9 +63,7 @@ final class Guests {
    */
   public function join(string $invite, string $address): UserInterface {
     // One at a time: the name, the place and the count are all read first.
-    if (!$this->lock->acquire(self::JOINS) && ($this->lock->wait(self::JOINS, 10) || !$this->lock->acquire(self::JOINS))) {
-      throw new ServiceUnavailableHttpException(5, 'Too many people join right now. Try again.');
-    }
+    $this->hold(self::JOINS);
     try {
       $from = self::network($address);
       if (!$this->flood->isAllowed(self::JOINS, $this->limit('guests_per_address'), self::HOUR, $from)) {
@@ -157,6 +161,56 @@ final class Guests {
     if ($this->spaces->isGuest()) {
       $this->flood->register(self::WRITES, self::TEN_MINUTES, (string) $this->currentUser->id());
     }
+  }
+
+  /**
+   * Saves what a click of the current guest does, all of it or nothing.
+   */
+  public function click(callable $does): void {
+    $uid = (string) $this->currentUser->id();
+    $name = self::CLICKS . ".$uid";
+    // One at a time, or two quick ones would both find no like and make one.
+    $this->hold($name);
+    try {
+      if (!$this->flood->isAllowed(self::CLICKS, $this->limit('clicks'), self::TEN_MINUTES, $uid)) {
+        throw new TooManyRequestsHttpException(self::TEN_MINUTES, 'That was a lot at once. Wait a few minutes, then try again.');
+      }
+      $this->clicking = TRUE;
+      $transaction = $this->database->startTransaction();
+      try {
+        $does();
+        $this->flood->register(self::CLICKS, self::TEN_MINUTES, $uid);
+      }
+      catch (\Throwable $error) {
+        $transaction->rollBack();
+        throw $error;
+      }
+      unset($transaction);
+    }
+    finally {
+      $this->clicking = FALSE;
+      $this->lock->release($name);
+    }
+  }
+
+  /**
+   * Waits for a lock, as long as somebody waits for a page.
+   */
+  private function hold(string $name): void {
+    $until = time() + 10;
+    while (!$this->lock->acquire($name)) {
+      if (time() >= $until) {
+        throw new ServiceUnavailableHttpException(5, 'Too many people do this right now. Try again.');
+      }
+      $this->lock->wait($name, 1);
+    }
+  }
+
+  /**
+   * Whether what is saved now comes from a click.
+   */
+  public function isClicking(): bool {
+    return $this->clicking;
   }
 
   /**

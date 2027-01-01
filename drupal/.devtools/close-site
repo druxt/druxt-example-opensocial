@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+#
+# Turns visitors away with a 503 until `.provisioning` is gone from the files
+# directory it is given, and ends once the web server does so. On Lagoon the
+# directory is on a network volume, and another container can go on for a minute
+# without seeing a new file there. A page drawn in that time puts half a site in
+# Drupal's caches, and the install then reads them.
+#
+# DRUPAL_WEB is the web server to ask. Lagoon's images have theirs at nginx.
+set -euo pipefail
+
+touch "$1/.provisioning"
+
+web=${DRUPAL_WEB-${LAGOON:+http://nginx:8080}}
+
+# all.settings.php names a time to come back. Drupal's own 503 has none.
+closed() {
+  local headers
+  headers=$(curl --silent --max-time 10 --output /dev/null --dump-header - "$web/") || return 1
+  [[ $headers == HTTP/*' 503'* && ${headers,,} == *$'\nretry-after: 60'* ]]
+}
+
+if [ -n "$web" ]; then
+  for ((tries = ${CLOSE_TRIES:-120}; tries > 0; tries--)); do
+    if closed; then break; fi
+    sleep 1
+  done
+  if [ "$tries" = 0 ]; then
+    echo "$web still serves pages, or doesn't answer. The database was not touched." >&2
+    exit 1
+  fi
+fi
+
+# A request that had begun gets time to end.
+sleep "${CLOSE_GRACE:-5}"
