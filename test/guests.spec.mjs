@@ -348,6 +348,12 @@ test.describe('guests', () => {
     await expect(page.getByRole('textbox', { name: 'Title' })).toBeVisible()
   })
 
+  test('the page to log in on offers to join first', async ({ page }) => {
+    await page.goto('/user/login')
+    await joinButton(page).click()
+    await expect(space(page)).toBeVisible()
+  })
+
   test('the bar has the guest among the readers', async ({ page }) => {
     const bar = page.getByRole('navigation', { name: 'About this example' })
     await page.goto('/?reader=chrishall')

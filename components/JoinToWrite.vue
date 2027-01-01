@@ -4,6 +4,13 @@
     <p class="mb-3">
       The members of this demo only read. A guest can write, in a space of their own.
     </p>
-    <JoinGuest />
+    <JoinGuest :to="to" />
   </section>
 </template>
+
+<script>
+export default {
+  // Where to go then, when it is not the page they are on.
+  props: { to: { type: String, default: '' } },
+}
+</script>

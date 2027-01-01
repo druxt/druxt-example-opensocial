@@ -251,6 +251,11 @@ test.describe('smoke: who is reading', () => {
     const context = await browser.newContext({ baseURL, javaScriptEnabled: false })
     const page = await context.newPage()
     await page.goto('/user/login')
+    await expect(content(page).getByRole('listitem')).toHaveText([
+      'Chris Hall, member: chrishall',
+      'Susan Williams, board member: susanwilliams',
+      'Ben Flórez, site manager: benflorez',
+    ])
     await page.getByLabel('Username').fill('chrishall')
     await page.getByLabel('Password').fill('wrong')
     await content(page).getByRole('button', { name: 'Log in' }).click()
